@@ -723,7 +723,8 @@ a.brand-link:focus-visible { color: var(--ink); }
   height: 40px;
   height: min(var(--hmax), calc(var(--k) * var(--o, 1) / sqrt(var(--r))));
   width: calc(min(var(--hmax), calc(var(--k) * var(--o, 1) / sqrt(var(--r)))) * var(--r));
-  max-width: 100%;
+  /* une marque large s'arrête 16 px avant le bord de sa colonne : avec la gouttière, 32 px au moins la séparent de sa voisine */
+  max-width: calc(100% - 16px);
   background: currentColor;
   -webkit-mask: var(--logo) left center / contain no-repeat;
   mask: var(--logo) left center / contain no-repeat;
