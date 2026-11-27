@@ -1281,6 +1281,9 @@ html.js .defn:not(.is-drawn) .defn-text, html.js .defn:not(.is-drawn) .defn-term
   .foot { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "key links" "legal legal"; align-items: end; column-gap: 48px; padding-top: 44px; }
   .foot-key { grid-area: key; }
   .foot-links { grid-area: links; justify-content: flex-end; }
+  /* les liens prennent la hauteur du bloc de la clé : leur texte se cale sur le sien */
+  .foot-links a { min-height: 57px; }
+  .foot-links .link::after { bottom: 14.75px; }
   .foot-legal { grid-area: legal; }
 }
 
