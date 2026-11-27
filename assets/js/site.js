@@ -190,7 +190,13 @@ function initReveal() {
   const els = $$('[data-reveal]');
   if (!('IntersectionObserver' in window)) { els.forEach((e) => e.classList.add('is-in')); return; }
   const io = new IntersectionObserver((entries) => {
-    for (const en of entries) if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); }
+    for (const en of entries) {
+      if (!en.isIntersecting) continue;
+      // une rangée qui défile de côté entre d'un bloc : ses cartes hors de l'écran n'attendent pas d'y être glissées
+      const row = en.target.parentElement;
+      const side = row && row.scrollWidth > row.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(row).overflowX);
+      for (const el of side ? $$(':scope > [data-reveal]', row) : [en.target]) { el.classList.add('is-in'); io.unobserve(el); }
+    }
   }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
   els.forEach((e) => io.observe(e));
 }
