@@ -884,7 +884,8 @@ a.brand-link:focus-visible { color: var(--ink); }
   .wi-link:hover .badge { --fg: var(--ink); --border-strong: color-mix(in srgb, var(--ink) 45%, transparent); }
   .wi-link:hover .wi-go { transform: translate(2px, -2px); }
 }
-.wi-link:focus-visible { outline-offset: -3px; }
+/* l'anneau est tracé dans la ligne : le texte et la flèche s'en écartent, comme au survol */
+.wi-link:focus-visible { outline-offset: -3px; padding-left: 12px; padding-right: 12px; }
 .wi.is-enter { animation: wi-in 0.42s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 22ms); }
 @keyframes wi-in { from { opacity: 0; transform: translate3d(0, 10px, 0); } to { opacity: 1; transform: none; } }
 .works-empty { padding: 28px 0; border-bottom: 1px solid var(--border); }
@@ -1314,6 +1315,9 @@ html.js [data-reveal].is-in { opacity: 1; transform: none; }
 html.js [data-reveal="wipe"] { opacity: 1; transform: none; }
 html.js [data-reveal="wipe"] > * { clip-path: inset(0 0 100% 0); transition: clip-path var(--t-enter) var(--ease-io); transition-delay: calc(var(--d, 0) * 70ms); }
 html.js [data-reveal="wipe"].is-in > * { clip-path: inset(0); }
+/* un bloc pas encore apparu qui reçoit le focus clavier se montre tout de suite : le focus ne reste jamais sur un contrôle invisible */
+html.js [data-reveal]:focus-within { opacity: 1; transform: none; }
+html.js [data-reveal="wipe"]:focus-within > * { clip-path: inset(0); }
 
 /* ---------- Mouvement réduit ---------- */
 @media (prefers-reduced-motion: reduce) {
