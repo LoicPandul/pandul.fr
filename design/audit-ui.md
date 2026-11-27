@@ -110,3 +110,62 @@ Revue par un sous-agent neuf (Sonnet), sur les captures avant et après : aucune
 - **Carte Cryptoast au téléphone** : dans le carrousel, les trois cartes sans image prenaient la hauteur de la formation et de sa couverture ; à 390 px, 147 px séparaient les étiquettes du titre de Cryptoast (175 px pour Second, 121 px pour Wizardsardine). La formation sort du carrousel et prend toute la largeur, comme à la tablette ; les trois autres cartes défilent dessous dans leur propre liste, à la hauteur du plus long titre. Vide de Cryptoast : 147 → 42 px à 390, 111 → 42 px à 360 ; Second garde 69 px (95 px en anglais), son titre étant le plus court. La page gagne 195 px au téléphone.
 - **Tablette (768 px)** : les trois cartes s'empilent sous la formation, comme sur ordinateur, au lieu de deux demi-cartes et une carte pleine ligne : la carte Second passe de 98 à 16 px de vide.
 - Ordinateur inchangé au pixel (44 px pour les trois cartes à 1440). Contrôle : 1920, 1440, 1280, 768, 390 et 360 sans débordement, 0 erreur de console.
+
+## Audit complet et corrections (28 novembre 2026)
+
+Passe sur tout le site, parti du commit `bf84e35` : `/`, `/en/` et `/404.html` à 390, 768, 1280, 1440 et 1920 px, plus douze largeurs de 320 à 2560 px pour le débordement. Site construit et piloté pour de vrai : défilement réel, survols, focus, menu, carrousels, onglets et panneau collés des métiers, recherche et filtres de l'index, bascule de langue, copie de l'adresse et de la clé, clavier seul, `prefers-reduced-motion`, sans JavaScript, module absent, sans WebGL. Les captures (120 de sections, 93 d'états) ont été relues une à une.
+
+### Mesures avant
+
+- Les 15 couples page et largeur : HTTP 200, aucun défilement horizontal, 0 erreur de console, 0 échec de contraste du texte. axe-core : 0 violation à 1440 et à 390 px, en français et en anglais. JSON-LD : 0 erreur.
+- 320 px : `/` et `/en/` défilent de côté (333 px de contenu).
+- Cibles sous 44 px hors phrase : le lien d'évitement (39 px).
+
+### Constats corrigés
+
+| Constat | Page | Largeur | Genre | Sort |
+|---|---|---|---|---|
+| Un lien d'ancre (lien d'évitement, barre, menu, onglets des métiers) fait défiler la page sans déplacer le focus : la tabulation suivante repart du lien quitté. Fermé par un de ses liens, le menu rend le focus au bouton « Menu ». | `/`, `/en/` | toutes | défaut (WCAG 2.4.1, 2.4.3) | corrigé, `2f99c4d` : le focus suit le saut ; « Fermer » et Échap rendent toujours le focus au bouton |
+| Lien d'évitement de 39 px de haut ; noir à anneau noir, il n'a plus d'anneau lisible posé sur une section noire (page descendue au clavier, puis Tab). | toutes | toutes | défaut (WCAG 2.4.7) | corrigé, `2f99c4d` : 44 px, liseré crème au focus |
+| Le focus clavier peut tenir sur un contrôle dont le bloc n'est pas encore apparu (opacité 0, jusqu'à 1,1 s). | `/`, `/en/` | toutes | défaut (WCAG 2.4.7) | corrigé, `0b709d6` : un bloc qui contient le focus se montre |
+| Ligne de l'index au focus : l'anneau, tracé dans la ligne, mord sur la première lettre du titre. | `/`, `/en/` | toutes | défaut | corrigé, `0b709d6` : le titre et la flèche s'écartent de 12 px, comme au survol |
+| Sous `prefers-reduced-motion`, glissent encore la barre qui se cache, son trait, les onglets collés, le fond orange des cartes et des lignes de l'index, le décalage du titre survolé, les flèches et le lien d'évitement. | `/`, `/en/` | toutes | défaut (WCAG 2.3.3) | corrigé, `b2d18ab` : changement d'état sans trajet |
+| Si `site.js` ne se charge pas, la classe `js` reste posée et les blocs qui attendent leur entrée restent invisibles (108 textes à 1440 px, 94 à 390 px). | toutes | toutes | défaut | corrigé, `a4fe060` : la classe tombe si le module échoue, la page s'affiche comme sans JavaScript |
+| L'adresse du contact dépasse l'écran : la page défile de côté. | `/`, `/en/` | 320 px (petit téléphone, zoom à 400 %) | défaut (WCAG 1.4.10) | corrigé, `b355da1` : sous 362 px, l'adresse suit la largeur |
+| Menu plein écran, téléphone en paysage : deux liens et demi visibles, 744 px de contenu pour 390, sans signe de défilement. | toutes | 844 × 390 px | défaut | corrigé, `b355da1` : la taille des liens se borne à 12 % de la hauteur ; portrait inchangé |
+| Champ de recherche et liste des plateformes à 15 px : Safari sur iPhone zoome la page au focus sous 16 px. | `/`, `/en/` | écrans tactiles | défaut | corrigé, `b355da1` : 16 px au doigt, 15 px à la souris |
+| Deux logos larges voisins séparés par la seule gouttière : 16 px (19 px à 1200 px). | `/`, `/en/` | 600 à 1040 px, 1200 px | amélioration | corrigé, `5eafbd5` : 32 px au moins ; les logos les plus larges perdent 3 à 9 % à ces largeurs |
+| Pied de page : les liens sont 6 px plus bas que le texte de la clé. | toutes | 960 px et plus | amélioration | corrigé, `9b220e6` : les liens prennent la hauteur du bloc de la clé (57 px), 0,5 px d'écart entre les deux textes |
+| La capture de Bark Pay, celle de Gerfaut et le portrait du contact se chargent à l'ouverture de la page. | `/`, `/en/` | toutes | optimisation | corrigé, `aeb87a9` : chargement à l'approche, environ 90 Ko de moins au premier écran à 390 px |
+| « À la une » : la troisième carte du carrousel n'apparaît qu'une fois glissée dans l'écran. | `/`, `/en/` | moins de 600 px | amélioration | corrigé, `464ce71` : les cartes d'une rangée qui défile de côté entrent ensemble |
+| Panneau « Rédaction » : posé sur une étape numérotée, le cadre de la règle de lecture chevauche la pastille de 1,4 à 2,2 px. | `/`, `/en/` | toutes | défaut | corrigé, `723c11b` : 2 à 3 px d'écart ; corps, lignes et hauteur de la page dessinée inchangés aux cinq largeurs |
+
+### À décider par Loïc
+
+- **« EI » lu « El »** (pied de page, toutes pages et largeurs) : dans « © 2021-2026 EI Loïc Morel, Pandul », le I majuscule et le l minuscule de Mona Sans ont le même dessin ; les cinq relectures ont lu « El Loïc Morel ». Proposé : « Loïc Morel EI, Pandul ». Texte gardé par Loïc le 31 octobre, donc laissé.
+- **Apostrophes droites** (tout le site) : « d'API », « l'ère », « J'écris ». Proposé : l'apostrophe typographique dans `_data/i18n/*.yml`, `_data/clients.yml` et les gabarits. Change tous les textes visibles, donc laissé.
+- **Libellé de How to Bitcoin** (`/`, section des clients) : « Interview sur la confidentialité avec Bitcoin » se lit aussi « une interview avec Bitcoin ». Proposé : « Interview sur la confidentialité sur Bitcoin ».
+
+### Écartés
+
+- « noeud » sans ligature dans deux titres de l'index : ce sont les titres d'origine des articles.
+- Virgule manquante dans la définition de « champion » : donnée du dictionnaire, synchronisée et jamais éditée ici.
+- Retour à la ligne avant « CC BY-NC-SA 4.0 », portrait et lettre du dictionnaire jusqu'au bord, capture de Bark Pay rognée, accroche étroite de la 404, titre des clients en escalier : décisions des rounds de revue et de la direction.
+- Titres affiche rayés de bandes dans certaines captures : animation calée sur le défilement, saisie en cours de route.
+- Survols différents entre l'index (ligne orange, titre décalé), les formations (titre surligné), les liens (trait épaissi) et la clé (bordure) : familles d'états voulues par la direction.
+- Anneau de focus à 3 px du texte sur les liens du contact : c'est le décalage du design system.
+- Anneau du bouton « Menu » coupé en haut par le bord de l'écran : visible sur trois côtés ; le rentrer demanderait de changer le calage du bouton sur la marge, réglé au round 3.
+- « Adresse copiée. » encore affiché pendant la copie de la clé : deux messages de 2,4 s pour deux gestes, enchaînés plus vite par le script que par une main.
+- Bouton « Copier » de la clé (82 × 31 px) : la cible est le bloc entier de la clé (57 px de haut).
+- Cadre de la règle de lecture tangent au trait orange de la note du panneau « Documentation » : 1 à 2 px d'écart mesurés, pas de chevauchement ; décaler le texte risque d'ajouter une ligne à une page déjà pleine.
+- Écarts signalés par la sonde d'alignement dans les grilles de logos et la colonne des types de l'index : colonnes voulues (logos à surface égale, types alignés sur leur drapeau).
+
+### Mesures après
+
+- Les 15 couples page et largeur : HTTP 200, aucun défilement horizontal, 0 erreur de console, 0 échec de contraste du texte. Les douze largeurs de 320 à 2560 px, en français et en anglais : aucun défilement horizontal.
+- Clavier : 63 arrêts à 390 px, 70 à 1440 px, aucun sur un contrôle invisible ou couvert. axe-core : 0 violation, en français et en anglais.
+- Mouvement réduit : plus aucune transition de déplacement ni animation (17 familles avant). Module absent : 0 texte invisible. Sans JavaScript, sans WebGL : 0 erreur.
+- Premier écran à 390 px : 18 requêtes et 699 Ko non compressés, contre 21 requêtes et 786 Ko.
+- Lighthouse sur un serveur compressé, profil téléphone : performance 90 avant, 90 à 92 après (plus grand élément affiché en 2,3 s contre 2,6 s) ; accessibilité, bonnes pratiques et SEO à 100. Profil ordinateur : 100 aux quatre notes, avant comme après.
+- Sonde d'alignement du pied de page à 1440 px : un écart (5,8 px) avant, aucun après. Les écarts restants sont ceux des colonnes voulues, listés plus haut.
+- JSON-LD : 0 erreur sur 1 461 fichiers ; le hook `pre-push` passe.
