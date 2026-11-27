@@ -83,10 +83,14 @@
     {%- assign une_v = site.data.audio-video | where: "featured", true | first -%}
     {%- assign unes = "" | split: "" | push: une_f | push: une_d | push: une_a | push: une_v %}
     <h4 class="works-sub" data-reveal>{{ t.works.featured }}</h4>
-    <ul class="works-bento">
+    <div class="works-bento">
       {%- for w in unes %}
       {%- assign wl = w.langue | default: 'fr' %}
-      <li class="wb wb-{{ forloop.index }}" data-reveal style="--d:{{ forloop.index0 }}">
+      {%- if forloop.first %}{% assign wtag = 'div' %}{% else %}{% assign wtag = 'li' %}{% endif %}
+      {%- if forloop.index == 2 %}
+      <ul class="wb-rest">
+      {%- endif %}
+      <{{ wtag }} class="wb wb-{{ forloop.index }}" data-reveal style="--d:{{ forloop.index0 }}">
         <a class="card wb-card" href="{{ w.url }}" rel="noopener">
           {%- if w.code %}
           {%- assign code = w.code | downcase | remove: " " %}
@@ -95,9 +99,10 @@
           <span class="wb-meta"><span class="wb-tags">{% include drapeau.html langue=wl %}<span class="badge">{{ w.platform | replace: "Decouvre", "Découvre" }}</span> <span class="badge badge-outline">{{ t.works.kinds[w.type] }}</span></span><span class="wb-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg></span></span>
           <span class="wb-title"{% if wl != page.lang %} lang="{{ wl }}"{% endif %}>{% if en and w.title_en %}{{ w.title_en }}{% else %}{{ w.title | replace: ' ?', '&nbsp;?' | replace: ' !', '&nbsp;!' | replace: ' :', '&nbsp;:' }}{% endif %}</span>
         </a>
-      </li>
+      </{{ wtag }}>
       {%- endfor %}
-    </ul>
+      </ul>
+    </div>
 
     <div class="works-index" id="index-contenus">
       <h4 class="works-sub">{{ t.works.index_title | replace: '%n', nb_total }}</h4>

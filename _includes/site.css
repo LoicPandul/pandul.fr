@@ -754,8 +754,10 @@ a.brand-link:focus-visible { color: var(--ink); }
 }
 .works-sub { margin: var(--head-gap) 0 24px; font: 760 var(--s-lead)/1.15 var(--font-ui); letter-spacing: -0.01em; }
 
-/* À la une : une grille de cartes de tailles différentes, la formation (avec sa couverture) en grand */
-.works-bento { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--gutter); }
+/* À la une : la formation (avec sa couverture) en grand, puis les trois autres cartes, sans image,
+   dans leur propre liste : elles ne prennent jamais la hauteur de la couverture */
+.works-bento, .wb-rest { display: grid; gap: var(--gutter); }
+.wb-rest { list-style: none; margin: 0; padding: 0; }
 .wb { min-width: 0; }
 .wb-card {
   --pad: clamp(18px, 1.8vw, 28px);
@@ -809,21 +811,15 @@ a.brand-link:focus-visible { color: var(--ink); }
   .wb-card:hover .wb-go svg { transform: translate(2px, -2px); }
 }
 .wb-card:active { transform: scale(0.99); }
-@media (min-width: 600px) {
-  .works-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  /* tablette : la formation et la dernière carte prennent la ligne entière, aucune carte seule sur une demi-ligne */
-  .wb-1, .wb-4 { grid-column: 1 / -1; }
-}
+/* tablette : la formation sur toute la ligne, les trois autres cartes empilées dessous, chacune à la hauteur de son texte */
 @media (min-width: 960px) {
-  /* la formation à gauche, sur trois lignes ; à droite, les trois autres cartes empilées, de même taille :
+  /* la formation à gauche ; à droite, les trois autres cartes empilées se partagent sa hauteur :
      aucune carte large et basse qui garderait un vide entre ses étiquettes et son titre */
-  .works-bento { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .wb-1 { grid-column: 1 / 3; grid-row: 1 / 4; }
-  .wb-2, .wb-3, .wb-4 { grid-column: 3 / 5; }
+  .works-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 599px) {
-  /* téléphone : les quatre cartes défilent de côté, la suivante dépasse du bord */
-  .works-bento {
+  /* téléphone : la formation sur toute la largeur, les trois autres cartes défilent de côté dessous, la suivante dépasse du bord */
+  .wb-rest {
     display: flex;
     margin: 0 calc(-1 * var(--margin));
     padding: 0 var(--margin) 4px;
@@ -832,8 +828,8 @@ a.brand-link:focus-visible { color: var(--ink); }
     scroll-padding: 0 var(--margin);
     scrollbar-width: none;
   }
-  .works-bento::-webkit-scrollbar { display: none; }
-  .wb { flex: 0 0 min(72vw, 300px); scroll-snap-align: start; }
+  .wb-rest::-webkit-scrollbar { display: none; }
+  .wb-rest .wb { flex: 0 0 min(72vw, 300px); scroll-snap-align: start; }
 }
 
 /* L'index : barre d'outils, état, lignes */

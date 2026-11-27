@@ -104,3 +104,9 @@ Constats, un par un :
 - Contrôle : 1440, 768 et 390 sans débordement, 0 erreur de console.
 
 Revue par un sous-agent neuf (Sonnet), sur les captures avant et après : aucune régression, aucun débordement horizontal, corrections visibles. La revue neuve de `audit.md` (verdict ship, fix ou rebuild) ne s'applique pas : c'est une retouche, pas un écran neuf ni une refonte.
+
+## Vides au téléphone et à la tablette (27 novembre 2026)
+
+- **Carte Cryptoast au téléphone** : dans le carrousel, les trois cartes sans image prenaient la hauteur de la formation et de sa couverture ; à 390 px, 147 px séparaient les étiquettes du titre de Cryptoast (175 px pour Second, 121 px pour Wizardsardine). La formation sort du carrousel et prend toute la largeur, comme à la tablette ; les trois autres cartes défilent dessous dans leur propre liste, à la hauteur du plus long titre. Vide de Cryptoast : 147 → 42 px à 390, 111 → 42 px à 360 ; Second garde 69 px (95 px en anglais), son titre étant le plus court. La page gagne 195 px au téléphone.
+- **Tablette (768 px)** : les trois cartes s'empilent sous la formation, comme sur ordinateur, au lieu de deux demi-cartes et une carte pleine ligne : la carte Second passe de 98 à 16 px de vide.
+- Ordinateur inchangé au pixel (44 px pour les trois cartes à 1440). Contrôle : 1920, 1440, 1280, 768, 390 et 360 sans débordement, 0 erreur de console.
