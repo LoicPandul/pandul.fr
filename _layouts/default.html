@@ -120,7 +120,9 @@
     <p class="foot-legal">© 2021-{{ site.time | date: '%Y' }} {{ t.foot_owner }}</p>
   </footer>
 
-  <script type="module" src="{{ '/assets/js/site.js' | relative_url }}?v={{ site.time | date: '%s' }}" data-base="{{ '/assets/' | relative_url }}"></script>
+  {%- comment -%} Si le module ne se charge pas, la classe « js » tombe : les blocs qui attendent leur entrée s'affichent. {%- endcomment %}
+  <script type="module" src="{{ '/assets/js/site.js' | relative_url }}?v={{ site.time | date: '%s' }}" data-base="{{ '/assets/' | relative_url }}" onerror="document.documentElement.classList.remove('js')"></script>
+  <script nomodule>document.documentElement.classList.remove('js')</script>
   {% if site.analytics.cloudflare_token and jekyll.environment == 'production' %}
   <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "{{ site.analytics.cloudflare_token }}"}'></script>
   {% endif %}
