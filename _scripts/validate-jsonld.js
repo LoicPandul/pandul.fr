@@ -3,7 +3,7 @@
 // 7 checks bloquants :
 //   1. JSON.parse (Phase 15)
 //   2. Budget @graph tiered (sitewide ≤1.5KB/3, detail ≤3KB/5, hub ≤30KB/6) — D-06 / T-03
-//   3. inLanguage:"fr" avec whitelist BreadcrumbList/ItemList/ListItem — T-02
+//   3. inLanguage égal à la langue de la page (<html lang>, "fr" par défaut) avec whitelist BreadcrumbList/ItemList/ListItem — T-02
 //   4. @id refs cohérents (Phase 15)
 //   5. <meta name="description"> length ∈ [70, 155] — SO-02 / D-06
 //   6. description JSON-LD substring-or-≥80%-word-overlap du body texte — anti-C3 / D-06
@@ -84,13 +84,20 @@ function classifyPage(graphArray) {
   return BUDGET_TIERS.sitewide;
 }
 
-function validateInLanguage(graphArray, errors) {
+// La langue attendue est celle de la page : "en" sous /en/ (version anglaise), "fr" partout ailleurs.
+const HTML_LANG_RE = /<html\b[^>]*\blang=["']([a-zA-Z]{2})/;
+function pageLang(html) {
+  const m = HTML_LANG_RE.exec(html);
+  return m ? m[1].toLowerCase() : 'fr';
+}
+
+function validateInLanguage(graphArray, errors, lang) {
   for (const entity of graphArray) {
     if (!entity || typeof entity !== 'object') continue;
     if (entity['@type'] === undefined) continue;
     if (INLANGUAGE_EXEMPT_TYPES.has(entity['@type'])) continue;  // T-02 — exempté BreadcrumbList/ItemList/ListItem
-    if (entity.inLanguage !== 'fr') {
-      errors.push('Entity ' + entity['@type'] + ' (@id=' + entity['@id'] + ') missing inLanguage:"fr"');
+    if (entity.inLanguage !== lang) {
+      errors.push('Entity ' + entity['@type'] + ' (@id=' + entity['@id'] + ') missing inLanguage:"' + lang + '"');
     }
   }
 }
@@ -226,7 +233,7 @@ for (const file of walkHtml(ROOT)) {
       errors.push('@graph has ' + graphArr.length + ' entries (max ' + budget.maxEntries + ' for ' + budget.label + ')');
     }
     // Check 3: inLanguage (whitelist T-02 appliqué dans validateInLanguage)
-    validateInLanguage(graphArr, errors);
+    validateInLanguage(graphArr, errors, pageLang(html));
     // Check 4: @id ref integrity
     const defined = collectDefinedIds(parsed);
     const refs = collectIdRefs(parsed);
