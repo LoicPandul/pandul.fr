@@ -236,7 +236,7 @@
           <img src="{{ '/assets/img/v3/second-bark-pay-clair-1400.webp' | relative_url }}"
                srcset="{{ '/assets/img/v3/second-bark-pay-clair-800.webp' | relative_url }} 800w, {{ '/assets/img/v3/second-bark-pay-clair-1400.webp' | relative_url }} 1400w"
                sizes="(min-width: 960px) 52vw, 100vw"
-               alt="{{ t.trades.docs_alt }}" width="1400" height="961" fetchpriority="low" decoding="async">
+               alt="{{ t.trades.docs_alt }}" width="1400" height="961" loading="lazy" decoding="async">
         </picture>
         <figcaption>{{ t.trades.docs_caption }}</figcaption>
       </figure>
@@ -289,7 +289,7 @@
     <figure class="gerfaut-shot" data-reveal="wipe" style="--d:2">
       <img src="{{ '/assets/img/gerfaut/accueil-1200.webp' | relative_url }}"
            srcset="{{ '/assets/img/gerfaut/accueil-700.webp' | relative_url }} 700w, {{ '/assets/img/gerfaut/accueil-1200.webp' | relative_url }} 1200w"
-           sizes="(min-width: 960px) 44vw, 100vw" width="1200" height="751" fetchpriority="low" decoding="async"
+           sizes="(min-width: 960px) 44vw, 100vw" width="1200" height="751" loading="lazy" decoding="async"
            alt="{{ t.projects.gerfaut_alt }}">
     </figure>
   </article>
@@ -297,7 +297,7 @@
 
 <section class="contact" id="contact" aria-labelledby="t-contact">
   <figure class="contact-photo" data-reveal="wipe" style="--d:1">
-    <img src="{{ '/assets/img/lignes/portrait-contact.webp' | relative_url }}" alt="{{ t.contact.alt }}" width="720" height="647" fetchpriority="low" decoding="async">
+    <img src="{{ '/assets/img/lignes/portrait-contact.webp' | relative_url }}" alt="{{ t.contact.alt }}" width="720" height="647" loading="lazy" decoding="async">
   </figure>
   <h2 class="display contact-title line-reveal" id="t-contact">{{ t.contact.title }}</h2>
   <p class="lead contact-lead" data-reveal style="--d:1">{{ t.contact.lead }}</p>
