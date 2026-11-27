@@ -90,8 +90,11 @@ document.addEventListener('click', (e) => {
   if (!target) return;
   e.preventDefault();
   const menu = $('#menu');
-  if (menu && menu.open) menu.close();
+  if (menu && menu.open) menu.close('jump');
   scrollToTarget(target);
+  // le focus suit le saut : sans lui, Tab repart du lien quitté et non de la section atteinte
+  if (!target.matches('a[href], button, input, select, textarea, [tabindex]')) target.setAttribute('tabindex', '-1');
+  target.focus({ preventScroll: true });
   history.pushState(null, '', url.hash);
 });
 
@@ -175,9 +178,10 @@ function initMenu() {
   const menu = $('#menu');
   const open = $('[data-menu-open]');
   if (!menu || !open || typeof menu.showModal !== 'function') return;
-  open.addEventListener('click', () => { menu.showModal(); open.setAttribute('aria-expanded', 'true'); });
+  open.addEventListener('click', () => { menu.returnValue = ''; menu.showModal(); open.setAttribute('aria-expanded', 'true'); });
   $('[data-menu-close]', menu)?.addEventListener('click', () => menu.close());
-  menu.addEventListener('close', () => { open.setAttribute('aria-expanded', 'false'); open.focus(); });
+  // fermé par un lien du menu, le focus est déjà parti vers la section visée : il ne revient pas sur le bouton
+  menu.addEventListener('close', () => { open.setAttribute('aria-expanded', 'false'); if (menu.returnValue !== 'jump') open.focus(); });
   open.setAttribute('aria-expanded', 'false');
 }
 
