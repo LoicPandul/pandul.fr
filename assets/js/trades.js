@@ -135,7 +135,8 @@ function page(i, W, H, f, ctx, rich = false) {
     steps.forEach((s, n) => {
       const cy = y + f * 0.95;
       L.texts.push({ k: 'a-n' + n, s: String(n + 1), x: x0 + f * 0.62, y: cy, font: `760 ${f * 0.78}px ${F_UI}`, col: C.ink, align: 'center', dot: f * 0.62 });
-      y = flow(s, { x: x0 + f * 1.8, y, w: w0 - f * 1.8, size: f * 0.95, weight: 620, family: F_UI, lh: f * 1.9, col: C.barDark, thick: 0.4, write: 1 });
+      // retrait de 2,05 : le cadre de la règle de lecture, posé sur la ligne, s'arrête avant la pastille
+      y = flow(s, { x: x0 + f * 2.05, y, w: w0 - f * 2.05, size: f * 0.95, weight: 620, family: F_UI, lh: f * 1.9, col: C.barDark, thick: 0.4, write: 1 });
     });
     L.fit = y < sy + sh - ip * 0.6;
   } else if (i === 1) {
