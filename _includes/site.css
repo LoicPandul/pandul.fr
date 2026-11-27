@@ -294,6 +294,8 @@ p:not(.actions):not(.defn-actions) > a.link::after { content: none; }
 .input::-webkit-search-cancel-button { -webkit-appearance: none; }
 @media (hover: hover) { .input:hover, .select:hover { border-color: var(--fg); } }
 .input:focus-visible, .select:focus-visible { border-color: var(--fg); outline-offset: 0; }
+/* au doigt, 16 px dans les champs : en dessous, Safari sur iPhone zoome la page au focus */
+@media (pointer: coarse) { .input, .select { font-size: 1rem; } }
 .input:disabled, .select:disabled { opacity: 0.45; cursor: not-allowed; }
 .select { padding-right: 44px; cursor: pointer; }
 .select option { background: var(--bg); color: var(--fg); }
@@ -514,7 +516,8 @@ p:not(.actions):not(.defn-actions) > a.link::after { content: none; }
   font-family: var(--font-display);
   font-weight: 860;
   font-stretch: 75%;
-  font-size: var(--s-display);
+  /* téléphone tourné en paysage : les quatre liens, le bouton et la bascule de langue tiennent dans la hauteur de l'écran */
+  font-size: min(var(--s-display), 12svh);
   line-height: 1;
   letter-spacing: -0.02em;
   text-decoration: none;
@@ -1164,7 +1167,8 @@ html.js .defn:not(.is-drawn) .defn-text, html.js .defn:not(.is-drawn) .defn-term
   font-family: var(--font-display);
   font-weight: 860;
   font-stretch: 75%;
-  font-size: var(--s-display);
+  /* sous 362 px, l'adresse suit la largeur de l'écran au lieu de dépasser (zoom à 400 %, petits téléphones) */
+  font-size: min(var(--s-display), 16.6vw);
   line-height: 0.9;
   letter-spacing: -0.02em;
   color: var(--paper);
