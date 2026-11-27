@@ -1325,9 +1325,12 @@ html.js [data-reveal="wipe"]:focus-within > * { clip-path: inset(0); }
   .hero-line > span, .menu-nav a, .menu[open] { animation: none; }
   .bar.is-top .bar-name, .bar.is-top .bar-cta { opacity: 1; visibility: visible; transform: none; pointer-events: auto; }
   html.js [data-reveal] { transform: none; transition: opacity 0.2s ease; }
-  html.js [data-reveal="wipe"] > * { clip-path: none; }
+  html.js [data-reveal="wipe"] > * { clip-path: none; transition: none; }
   .slide { transform: none !important; }
   .lang::before, .lang-opt svg { transition: none; }
   .link:hover::after { animation: none; }
   .btn, .brand-link::before, .contact-mail a::before { transition-duration: 0.01ms; }
+  /* ce qui glisse, se remplit ou se décale change d'état sans trajet : barre, onglets, cartes, lignes de l'index */
+  .skip, .toggle, .bar, .bar-name, .bar-cta, .bar-mark, .trades-tabs, .trades-index a::before,
+  .wb-card, .wb-card::before, .wb-go svg, .wi-go, .wi-link, .wi-link::before { transition-duration: 0.01ms; }
 }
