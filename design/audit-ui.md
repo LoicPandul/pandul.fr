@@ -142,7 +142,7 @@ Passe sur tout le site, parti du commit `bf84e35` : `/`, `/en/` et `/404.html` �
 
 ### À décider par Loïc
 
-- **« EI » lu « El »** (pied de page, toutes pages et largeurs) : dans « © 2021-2026 EI Loïc Morel, Pandul », le I majuscule et le l minuscule de Mona Sans ont le même dessin ; les cinq relectures ont lu « El Loïc Morel ». Proposé : « Loïc Morel EI, Pandul ». Texte gardé par Loïc le 31 octobre, donc laissé.
+- **« EI » lu « El »** (pied de page, toutes pages et largeurs) : dans « © 2021-2026 EI Loïc Morel, Pandul », le I majuscule et le l minuscule de Mona Sans ont le même dessin ; les cinq relectures ont lu « El Loïc Morel ». Proposé : « Loïc Morel EI, Pandul ». Tranché par Loïc le 28 novembre et corrigé, `0333aff`, dans les deux langues.
 - **Apostrophes droites** (tout le site) : « d'API », « l'ère », « J'écris ». Proposé : l'apostrophe typographique dans `_data/i18n/*.yml`, `_data/clients.yml` et les gabarits. Écarté le 28 novembre : les apostrophes droites sont gardées, ce sont celles de tous les textes du site.
 - **Libellé de How to Bitcoin** (`/`, section des clients) : « Interview sur la confidentialité avec Bitcoin » se lit aussi « une interview avec Bitcoin ». Corrigé le 28 novembre, `f458d25` : « Interview sur la confidentialité sur Bitcoin ». L'anglais, « Interview on Bitcoin privacy », n'a pas ce défaut.
 
