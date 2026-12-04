@@ -1,1 +1,1 @@
-{"tag":"payRequest","callback":"https://ln.pandul.fr/lnurlp/sats/callback","minSendable":1000,"maxSendable":2000000000,"metadata":"[[\"text/identifier\",\"sats@pandul.fr\"],[\"text/plain\",\"Sats for pandul.fr\"]]","commentAllowed":255}
+{"tag":"payRequest","callback":"https://ln.pandul.fr/lnurlp/sats/callback","minSendable":1000,"maxSendable":2000000000,"metadata":"[[\"text/identifier\",\"sats@pandul.fr\"],[\"text/plain\",\"Sats for pandul.fr\"]]","commentAllowed":255,"allowsNostr":true,"nostrPubkey":"REPLACE_WITH_THE_KEY_SHOWN_BY_THE_APP"}
