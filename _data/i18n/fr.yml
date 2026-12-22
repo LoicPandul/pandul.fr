@@ -7,6 +7,7 @@ nav_label: "Sections"
 nav:
   clients: "Mes clients"
   activites: "Ce que je fais"
+  contenus: "Mes contenus"
   projets: "Mes projets"
   contact: "Contact"
 cta: "Me contacter"
@@ -22,8 +23,14 @@ foot_copy_aria: "Copier la clé publique minisign"
 foot_links: "Mes projets"
 foot_owner: "Loïc Morel EI, Pandul"
 
+lost:
+  title: "Page introuvable"
+  lead: "Cette page n'existe pas, ou plus. Le Dictionnaire de Bitcoin a déménagé sur <a class=\"link\" href=\"%d/\">son propre&nbsp;site</a>."
+  home: "Revenir à l'accueil"
+  home_other: "Accueil en français"
+
 hero:
-  lead: "Rédacteur technique spécialisé sur Bitcoin."
+  lead: "Rédacteur technique spécialisé sur Bitcoin, en&nbsp;français et&nbsp;en&nbsp;anglais."
   body: "J'écris des tutoriels, des formations et de la documentation, pour les débutants comme pour les développeurs."
   trust: "Ils me font confiance"
   caption: "Mon visage, écrit avec les titres de mes %n contenus publiés."

@@ -7,6 +7,7 @@ nav_label: "Sections"
 nav:
   clients: "Clients"
   activites: "What I do"
+  contenus: "Publications"
   projets: "Projects"
   contact: "Contact"
 cta: "Contact me"
@@ -22,8 +23,17 @@ foot_copy_aria: "Copy the Minisign public key"
 foot_links: "My projects"
 foot_owner: "Loïc Morel EI, Pandul"
 
+# job title given to search engines (_includes/seo/jsonld-person.html)
+job_title: "Technical writer focused on Bitcoin"
+
+lost:
+  title: "Page not found"
+  lead: "This page does not exist, or no longer does. The Bitcoin dictionary has moved to <a class=\"link\" href=\"%d/\">its own&nbsp;website</a>."
+  home: "Back to the home page"
+  home_other: "Back to the English home page"
+
 hero:
-  lead: "Technical writer focused on Bitcoin."
+  lead: "Technical writer focused on Bitcoin, in&nbsp;French and&nbsp;English."
   body: "I write tutorials, courses and documentation for beginners and developers alike."
   trust: "They trust me"
   caption: "My face, drawn with the titles of the %n pieces I have published."
@@ -79,7 +89,7 @@ trades:
   fig_ecrits: "tutorials, articles and docs"
   fig_formations: "full courses"
   fig_audio: "podcasts, videos and interviews"
-  courses_intro: "My courses on Plan ₿ Academy (in French):"
+  courses_intro: "My courses on Plan ₿ Academy:"
   docs_title: "Technical documentation"
   docs_lead: "I build and maintain modern documentation, on par with the best startups: quickstarts, API and SDK references, release notes."
   docs_body: "I work with Mintlify and Fumadocs, and I know the conventions of the genre: one page per task, clear navigation, tested commands that work the first time."

@@ -140,7 +140,7 @@ function initBar() {
   if (!bar) return;
   barY = scroll.y;
   const heroName = $('.hero-name');
-  const darkFields = $$('.clients, .contact, .foot');
+  const darkFields = $$('.clients, .works, .contact, .foot');
   const theme = $('meta[name="theme-color"]');
   const color = (n) => getComputedStyle(html).getPropertyValue(n).trim();
   let field = '';
@@ -306,7 +306,7 @@ function initCopy() {
   });
 }
 
-/* ---------- Titre « Ils me font confiance » : les deux moitiés glissent l'une vers l'autre ---------- */
+/* ---------- Titre « Ils me font confiance » : les deux moitiés se croisent, sans jamais sortir de l'écran ---------- */
 function initSlides() {
   const parts = $$('.slide');
   if (!parts.length || reduce) return;
@@ -321,7 +321,12 @@ function initSlides() {
     prev = p;
     const e = 1 - Math.pow(1 - p, 3);
     const off = (1 - e) * window.innerWidth * 0.16;
-    parts.forEach((s) => s.style.setProperty('--sx', (Number(s.dataset.slide) * off).toFixed(1) + 'px'));
+    for (const s of parts) {
+      const dir = Number(s.dataset.slide);
+      // la place libre du côté où la moitié s'écarte : le mot entier reste lisible
+      const room = dir > 0 ? title.clientWidth - s.offsetLeft - s.offsetWidth : s.offsetLeft;
+      s.style.setProperty('--sx', (dir * Math.min(off, Math.max(0, room))).toFixed(1) + 'px');
+    }
     return false;
   });
 }
@@ -562,7 +567,7 @@ function initTradeStages() {
     if (!en[0].isIntersecting) return;
     io.disconnect();
     import('./trades.js' + VER).then((m) => m.initTrades({ frames, kick, reduce })).catch(() => {});
-  }, { rootMargin: '1800px 0px' }).observe(sec);
+  }, { rootMargin: '900px 0px' }).observe(sec); // la section suit les clients : plus tôt, son script partirait avec le premier écran
 }
 
 /* ---------- Chiffres qui se comptent au défilement ---------- */
@@ -587,7 +592,7 @@ function initCount() {
   }, { threshold: 0.6 }).observe(box);
 }
 
-/* ---------- Titres en lignes : ils s'écrivent ligne par ligne au défilement ---------- */
+/* ---------- Titres en lignes : lisibles dès le bas de l'écran, leurs lignes se ferment au défilement ---------- */
 function initLineReveal() {
   const els = $$('.line-reveal');
   if (!els.length || reduce) return;
@@ -598,9 +603,10 @@ function initLineReveal() {
     for (const el of els) {
       const r = el.getBoundingClientRect();
       if (r.bottom < -50 || r.top > vh + 50) continue;
-      // l'adresse ferme la page, elle ne monte jamais au milieu de l'écran : elle finit de s'écrire dès le bas
-      const p = clamp((vh * 0.96 - r.top) / (vh * (el.matches('.contact-mail a') ? 0.14 : 0.42)));
-      const f = 0.1 + 0.9 * (1 - Math.pow(1 - p, 2.2));
+      // le mot se lit dès qu'il entre dans l'écran : les lignes sont déjà pleines aux trois quarts, puis se ferment
+      // (l'adresse ferme la page et ne monte jamais au milieu de l'écran : elle finit dès le bas)
+      const p = clamp((vh * 0.96 - r.top) / (vh * (el.matches('.contact-mail a') ? 0.14 : 0.3)));
+      const f = 0.74 + 0.26 * p;
       if (Math.abs((last.get(el) ?? -1) - f) < 0.002) continue;
       last.set(el, f);
       el.style.setProperty('--fill', f.toFixed(3));
@@ -850,8 +856,9 @@ function bindStage(st, spring) {
   box.addEventListener('pointercancel', () => { touch = null; leave(); });
 
   // Le portrait montre lui-même qu'il se lit : la loupe s'arrête sur deux titres (moins de 4 s en tout), puis s'efface.
-  // Tout geste sur le portrait, un défilement ou une touche l'interrompt ; rien sous « mouvement réduit ».
-  if (!reader || reduce) return;
+  // Tout geste sur le portrait, un défilement ou une touche l'interrompt ; rien sous « mouvement réduit »,
+  // ni au doigt ou sur un petit panneau : la loupe y couvrirait le visage dès l'arrivée.
+  if (!reader || reduce || !fine || !wide()) return;
   const cap = st.el.querySelector('.stage-caption');
   const timers = [];
   let state = 'wait'; // wait, on, done

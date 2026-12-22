@@ -57,7 +57,7 @@
      L'orange ne porte jamais de petit texte sur la crème (3,47:1) : il sert de fond (texte encre dessus, 4,71:1), de trait ou d'accent. */
   --paper: #F3EEE3;    /* crème : fond clair, texte sur les champs noirs */
   --plate: #E5DDCD;    /* panneaux et cadres posés sur le fond */
-  --ink: #111111;      /* encre : texte, boutons, champs noirs (clients, contact, pied de page) */
+  --ink: #111111;      /* encre : texte, boutons, champs noirs (clients, contenus, contact, pied de page) */
   --ink-deep: #211F1C; /* surface posée sur un champ noir (clé minisign) */
   --ink-soft: #57504A; /* texte secondaire sur le fond clair */
   --pale: #BDB4A5;     /* texte secondaire sur les champs noirs */
@@ -219,7 +219,7 @@ p:not(.actions):not(.defn-actions) > a.link::after { content: none; }
   --border-strong: color-mix(in srgb, var(--ink) 38%, transparent);
   --ring: var(--ink);
 }
-.clients, .contact, .foot, .menu, .bar.is-dark {
+.clients, .works, .contact, .foot, .menu, .bar.is-dark {
   --fg: var(--paper);
   --bg: var(--ink);
   --surface: var(--ink-deep);
@@ -386,7 +386,7 @@ main .trade :is(a, button) { scroll-margin-top: calc(var(--bar-h) + 76px); }
   align-items: center;
   gap: clamp(16px, 2.4vw, 40px);
   padding: 0 var(--margin);
-  /* la barre prend la couleur du champ qu'elle survole : crème, ou noir au-dessus des clients et du contact (site.js, initBar) */
+  /* la barre prend la couleur du champ qu'elle survole : crème, ou noir au-dessus des champs noirs (site.js, initBar) */
   background: var(--bg);
   color: var(--fg);
   transition: transform var(--t-ui) var(--ease-out), background-color var(--t-answer) ease, color var(--t-answer) ease;
@@ -554,8 +554,8 @@ html.js .bar.is-top .bar-name, html.js .bar.is-top .bar-cta { opacity: 0; visibi
   font-family: var(--font-display);
   font-weight: 860;
   font-stretch: 75%;
-  /* téléphone tourné en paysage : les quatre liens, le bouton et la bascule de langue tiennent dans la hauteur de l'écran */
-  font-size: min(var(--s-display), 12svh);
+  /* téléphone tourné en paysage : les cinq liens, le bouton et la bascule de langue tiennent dans la hauteur de l'écran */
+  font-size: min(var(--s-display), 9.6svh);
   line-height: 1;
   letter-spacing: -0.02em;
   text-decoration: none;
@@ -695,8 +695,8 @@ html:not(.js) .only-hover, html:not(.js) .only-touch { display: none; }
 
 /* Jointure entre un champ crème et un champ noir : les lignes du site s'affinent d'un champ à l'autre, au lieu d'une coupe
    nette. Bandes à bords francs (pas un fondu), dans la marge intérieure du champ noir. */
-.clients, .contact { position: relative; }
-.clients::before, .clients::after, .contact::before {
+.clients, .works, .contact { position: relative; }
+.clients::before, .clients::after, .works::before, .works::after, .contact::before {
   content: "";
   position: absolute;
   inset: 0 0 auto;
@@ -711,13 +711,13 @@ html:not(.js) .only-hover, html:not(.js) .only-touch { display: none; }
     var(--paper) 0, var(--paper) calc(var(--jl) * 6.125), transparent 0);
   pointer-events: none;
 }
-.clients::after { inset: auto 0 0; transform: scaleY(-1); }
+.clients::after, .works::after { inset: auto 0 0; transform: scaleY(-1); }
 :root { --jl: 8px; } /* pas des sept lignes de la jointure */
 /* la jointure prend sa place en plus de la marge : le titre garde à peu près l'écart d'une section */
-.clients, .contact { padding-top: calc(var(--section) + var(--jl) * 4); }
+.clients, .works, .contact { padding-top: calc(var(--section) + var(--jl) * 4); }
+.clients, .works { overflow-x: clip; background: var(--ink); color: var(--paper); padding-bottom: calc(var(--section) + var(--jl) * 4); }
 
 /* Ils me font confiance */
-.clients { overflow-x: clip; background: var(--ink); color: var(--paper); padding-bottom: calc(var(--section) + var(--jl) * 4); }
 .clients .brand-count { color: var(--pale); }
 .clients-head { --ct: var(--s-display); }
 .clients-title { display: flex; flex-direction: column; font-size: var(--ct); }
@@ -842,7 +842,7 @@ a.brand-link:focus-visible { color: var(--ink); }
 }
 
 /* Contenus publiés : quatre contenus à la une, puis l'index entier, avec recherche et filtres (site.js, initWorks) */
-.works { margin-top: var(--block-gap); }
+.works { margin-top: var(--section); }
 .works-head { display: grid; gap: 16px; }
 .works-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 clamp(12px, 1.2vw, 20px); margin: 0; }
 .works-num { font-family: var(--font-display); font-weight: 860; font-stretch: 75%; font-size: var(--s-display); line-height: 0.86; letter-spacing: -0.02em; }
@@ -1044,7 +1044,7 @@ html.js .trade-solo { display: block; height: min(108vw, 520px); margin-block: 4
   @media (max-width: 379px) { .trades-tabs a { padding: 0 3px; } .trades-tabs a:first-child { margin-left: -3px; } }
   @media (max-width: 349px) { .trades-tabs a { font-size: 13px; padding: 0 2px; } .trades-tabs a:first-child { margin-left: -2px; } }
   /* le dernier métier enchaîne sur « Projets » avec le seul écart de section */
-  .trade:last-child { padding-bottom: 0; }
+  .trade:last-of-type { padding-bottom: 0; }
 }
 
 .trade { padding-bottom: var(--block-gap); }
@@ -1065,9 +1065,10 @@ html.js .trade-solo { display: block; height: min(108vw, 520px); margin-block: 4
   html.js .trade-solo { display: none; }
   /* le même écart entre deux métiers ; le dernier, court, tient l'écran assez longtemps pour que sa page se dessine,
      sans réserver toute la hauteur du panneau (32rem au plus : environ 140 px sous son texte, au lieu de 360) */
-  .trade:last-child { min-height: min(calc(100svh - var(--bar-h) - 110px), 32rem); padding-bottom: 0; }
+  .trade:last-of-type { min-height: min(calc(100svh - var(--bar-h) - 110px - 92px), 26rem); padding-bottom: 0; }
 }
 .trade { container-type: inline-size; }
+.trades-cta { margin-top: 40px; }
 .figures { margin: 36px 0 40px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(20px, 6cqi, 48px); }
 .figures div { display: flex; flex-direction: column; gap: 10px; }
 .figures dt {
@@ -1415,14 +1416,15 @@ html.js .lost-stage.is-live .lost-code { display: none; }
 body:has(.lost) { min-height: 100svh; display: flex; flex-direction: column; }
 body:has(.lost) main { flex: 1 0 auto; display: flex; flex-direction: column; }
 body:has(.lost) .lost { flex: 1 0 auto; }
-.lost-en { margin: 16px 0 0; max-width: 52ch; color: var(--ink-soft); }
+.lost-autre { margin: 16px 0 0; max-width: 52ch; color: var(--ink-soft); }
 
 /* ---------- Titres qui s'écrivent en lignes au défilement ---------- */
 /* Le dégradé ci-dessous n'est pas une couleur : c'est un masque à bandes nettes qui dessine les lignes. */
 html.lines-on .line-reveal {
   --lp: 0.085em;
-  -webkit-mask-image: repeating-linear-gradient(to bottom, #000 0, #000 calc(var(--fill, 0.1) * var(--lp)), transparent calc(var(--fill, 0.1) * var(--lp)), transparent var(--lp)); /* taste-skill-ignore */
-  mask-image: repeating-linear-gradient(to bottom, #000 0, #000 calc(var(--fill, 0.1) * var(--lp)), transparent calc(var(--fill, 0.1) * var(--lp)), transparent var(--lp)); /* taste-skill-ignore */
+  --plein: calc(var(--fill, 0.74) * var(--lp));
+  -webkit-mask-image: repeating-linear-gradient(to bottom, #000 0, #000 var(--plein), transparent var(--plein), transparent var(--lp)); /* taste-skill-ignore */
+  mask-image: repeating-linear-gradient(to bottom, #000 0, #000 var(--plein), transparent var(--plein), transparent var(--lp)); /* taste-skill-ignore */
 }
 /* Le masque coupe tout ce qui dépasse de la boîte : avec un interligne de 0,88, le bas du Q, du J ou du y en sort.
    On agrandit la boîte vers le bas (et un peu vers le haut, pour les accents) sans rien déplacer. */
@@ -1439,6 +1441,8 @@ html.js [data-reveal] {
   transition-delay: calc(var(--d, 0) * 70ms);
 }
 html.js [data-reveal].is-in { opacity: 1; transform: none; }
+/* un titre se lit dès qu'il entre dans l'écran, même en défilant vite : il glisse à sa place sans passer par le vide */
+html.js :is(h2, h3)[data-reveal] { opacity: 1; }
 /* les images s'ouvrent par le haut, comme un store */
 /* (le masque est posé sur les enfants : IntersectionObserver ne voit pas un élément entièrement masqué) */
 html.js [data-reveal="wipe"] { opacity: 1; transform: none; }

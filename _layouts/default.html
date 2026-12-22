@@ -16,6 +16,18 @@
   <meta name="theme-color" content="#F3EEE3">
   <meta name="color-scheme" content="light">
   <script>document.documentElement.classList.add('js')</script>
+  {%- if page.lost %}
+  {%- comment -%} GitHub Pages ne sert que /404.html, à toute adresse inconnue. Une adresse en /en/ passe à la page anglaise,
+     qui reprend l'adresse demandée dans la barre du navigateur. {%- endcomment %}
+  <meta name="robots" content="noindex">
+  <script>
+  {%- if lg == 'en' %}
+  (function () { var u = new URLSearchParams(location.search).get('u'); if (/^\/en(\/|$)/.test(u || '')) history.replaceState(null, '', u); })();
+  {%- else %}
+  if (/^\/en(\/(?!404\.html$)|$)/.test(location.pathname)) location.replace('{{ '/en/404.html' | relative_url }}?u=' + encodeURIComponent(location.pathname + location.search + location.hash));
+  {%- endif %}
+  </script>
+  {%- endif %}
   <link rel="preconnect" href="https://static.cloudflareinsights.com">
   <link rel="preload" href="{{ '/assets/fonts/mona-sans.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="{{ '/assets/fonts/literata.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
@@ -77,6 +89,7 @@
     <nav class="bar-nav" aria-label="{{ t.nav_label }}">
       <a href="{{ home | append: '#clients' | relative_url }}" data-nav="clients">{{ t.nav.clients }}</a>
       <a href="{{ home | append: '#activites' | relative_url }}" data-nav="activites">{{ t.nav.activites }}</a>
+      <a href="{{ home | append: '#contenus' | relative_url }}" data-nav="contenus">{{ t.nav.contenus }}</a>
       <a href="{{ home | append: '#projets' | relative_url }}" data-nav="projets">{{ t.nav.projets }}</a>
       <a href="{{ home | append: '#contact' | relative_url }}" data-nav="contact">{{ t.nav.contact }}</a>
       <span class="bar-mark" aria-hidden="true"></span>
@@ -94,8 +107,9 @@
     <nav class="menu-nav" aria-label="{{ t.nav_label }}">
       <a href="{{ home | append: '#clients' | relative_url }}" style="--i:0">{{ t.nav.clients }}</a>
       <a href="{{ home | append: '#activites' | relative_url }}" style="--i:1">{{ t.nav.activites }}</a>
-      <a href="{{ home | append: '#projets' | relative_url }}" style="--i:2">{{ t.nav.projets }}</a>
-      <a href="{{ home | append: '#contact' | relative_url }}" style="--i:3">{{ t.nav.contact }}</a>
+      <a href="{{ home | append: '#contenus' | relative_url }}" style="--i:2">{{ t.nav.contenus }}</a>
+      <a href="{{ home | append: '#projets' | relative_url }}" style="--i:3">{{ t.nav.projets }}</a>
+      <a href="{{ home | append: '#contact' | relative_url }}" style="--i:4">{{ t.nav.contact }}</a>
     </nav>
     <div class="menu-foot">
       <a class="btn btn-paper menu-cta" href="mailto:info@pandul.fr">{{ t.cta }}</a>
