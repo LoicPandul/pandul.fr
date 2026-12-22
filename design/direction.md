@@ -321,3 +321,23 @@ Ce qui a changé en construisant, et pourquoi :
 - **Contenus publiés** : la réglette à traits laisse la place à quatre contenus à la une (une carte par type, la formation en grand avec sa couverture) puis à l'index entier : recherche dans les titres (touche « / »), filtre par type (groupe de bascules), filtre par plateforme (liste déroulante), 12 lignes puis « Afficher plus ». Sans JavaScript, les 252 lignes restent lisibles.
 - **Composants** (structure de shadcn/ui, identité de la maison) : jetons `--fg`, `--bg`, `--surface`, `--muted-fg`, `--border`, `--border-strong`, `--ring`, redéfinis sur les champs noirs ; bouton (défaut, secondaire, 52 et 44 px, désactivé), badge (plein, contour), carte, champ, liste déroulante, groupe de bascules. Un seul anneau de focus, à la couleur du texte de son fond.
 - **Visuel d'accueil** : trois autres idées ont été essayées (photo, pile des formations, compteur) ; Loïc garde le visage écrit avec les titres (`_includes/visuels/visage.html`).
+
+## Passe du 22 décembre 2026 : la ligne partout
+
+La matière du portrait sert maintenant à tout ce qui sépare, encadre ou illustre. Quand cette section contredit une section plus haute, c'est elle qui vaut.
+
+- **Jointures** : entre un champ crème et un champ noir, des lignes s'épaississent d'un bord à l'autre (`--jl`, 6 à 8 px de pas). Elles remplacent la coupe nette et comptent dans l'espace de la section.
+- **Trame** : toute image (capture, page dessinée, couverture à la une) se pose sur des lignes de 1 px tous les 7 px, qui vont jusqu'au bord de l'écran ; l'image garde la marge du texte et un filet d'encre de 1 px. Plus de cadre beige. Au survol de la couverture, les lignes passent à 3 px.
+- **« À la une »** : une grande couverture et trois lignes séparées par un filet, sans carte ni carrousel, à toutes les largeurs.
+- **Accueil** : le nom suit la largeur et la hauteur de l'écran (17vw et 24 à 30svh, 20rem au plus ; 20svh sur un écran de 740 px de haut ou moins) pour que « Me contacter » reste dans le premier écran. Une fois dessiné, le portrait montre sa loupe : elle passe seule sur deux titres, une fois (3,5 s), et s'arrête au premier geste.
+- **Barre** : elle prend la couleur du champ qu'elle survole, `theme-color` compris.
+- **Métiers** : la première phrase de chaque métier est au pas Accroche.
+- **Contact** : « Me contacter » ouvre le logiciel de messagerie et mène à l'adresse ; à l'arrivée, l'adresse et « Copier l'adresse » sont dans l'écran, le portrait entier ou hors de l'écran, jamais coupé au visage. À partir de 960 px, titre et adresse prennent `min(10.5rem, 16svh, 10.3vw)`, le titre reste sur deux lignes, et 32 px au moins les séparent du portrait. L'épaule se pose sur la marge droite.
+- **Portrait du contact** : lignes papier sur fond transparent, coupées en mots, sommet arrondi, buste qui s'éteint en lignes fines. Trois dessins : 660 px de large et 95 lignes sous 600 px, serré sur le visage ; 1200 px et 118 lignes ; 1200 px et 139 lignes à partir de 1200 × 860. Chaque point est plein ou vide : l'image fait près du double de sa taille affichée, la réduction du navigateur refait le lissage, et le fichier pèse trois fois moins.
+- **Page 404** : « 404 » dessiné par le moteur de lignes ; chaque chiffre réagit au curseur ou au doigt.
+- **Dictionnaire** : « Une autre définition » reste sous le doigt quand le texte change de hauteur. Aucune définition ne revient avant que toutes soient passées ; celles qui tiennent entières passent les premières. Les termes que les capitales faussent (`0X…`, `FICHIER.EXT`) ne sont pas tirés.
+- **Recherche** : elle ignore accents, ligatures et apostrophes, et surligne le mot dans les titres.
+- **Focus** : un cadre de 3 px partout, carré, y compris autour des drapeaux.
+- **Liens dans un paragraphe** : au doigt, leur zone s'étend du côté libre jusqu'à 44 px.
+- **Polices de repli** : calées pour que le texte ne bouge pas à l'arrivée des vraies (CLS 0,0005 au téléphone).
+- **Feuille de style** : `_includes/style.html` insère `site.css` sans ses commentaires.

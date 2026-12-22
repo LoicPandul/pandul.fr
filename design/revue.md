@@ -285,3 +285,24 @@ Demande de Loïc : repasser toute la V3 sur Cream `#F3EEE3`, Ink Black `#111111`
 - **Images recolorées** (chaque couleur décomposée en mélange des trois anciennes teintes, puis recomposée avec les nouvelles) : cartes de partage FR et EN, portrait du contact, favicon (SVG, PNG, ICO), images non utilisées `formations/*.webp` et `second-bark-pay-encre-*.webp`. `theme-color` passe à la crème.
 - **Restent hors palette, volontairement** : les drapeaux (couleurs officielles), les logos des clients, les vignettes des formations et les captures de Gerfaut et de Second.
 
+
+## Passe téléphone et ordinateur (22 décembre 2026)
+
+Six tours, un relecteur neuf à chaque fois, sur captures et sur le site ouvert, sans lire le code ni les documents de conception. Trois notes sur 10 ; objectif : 8 partout, sans défaut gênant.
+
+| Tour | Originalité | Modernité | Finition, ordinateur | Finition, téléphone |
+| --- | --- | --- | --- | --- |
+| 1 | 8,5 (8 au téléphone) | 8 (7 au téléphone) | 7 | 6,5 |
+| 2 | 8 | 8 | 7 | 6 |
+| 3 | 8 | 8 | 8 | 7 |
+| 4 | 9 | 8 | 8 | 7 |
+| 5 | 9 | 8 | 7 | 8 |
+| 6 | 9 | 8 | 7,5 | 8,5 |
+
+Principaux reproches, tour par tour :
+- **1 et 2** : arrivée au contact sans adresse visible, cartes grises de « À la une » trop communes, carrousel qui cache ses contenus.
+- **3 et 4** : cadres beiges sans lien avec les lignes, portrait du contact illisible, bouton de l'accueil sous l'écran d'un portable bas, bouton du dictionnaire qui bouge.
+- **5** : adresse du contact sur l'épaule du portrait dans les fenêtres hautes, crâne coupé à plat à l'accueil, « c » de « Loïc » rogné.
+- **6** : titre du contact sur les cheveux entre 2 070 et 2 400 px de large, portrait trop peu dense sous 1 366 px, deux liens de la 404 trop petits au doigt.
+
+Après le tour 6, ces trois défauts et quatre plus légers ont été corrigés et mesurés (`audit-ui.md`, même date) ; le site n'a pas été renoté depuis. Écartés : les apostrophes typographiques (tranché le 28 novembre).

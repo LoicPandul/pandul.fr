@@ -169,3 +169,59 @@ Passe sur tout le site, parti du commit `bf84e35` : `/`, `/en/` et `/404.html` �
 - Lighthouse sur un serveur compressé, profil téléphone : performance 90 avant, 90 à 92 après (plus grand élément affiché en 2,3 s contre 2,6 s) ; accessibilité, bonnes pratiques et SEO à 100. Profil ordinateur : 100 aux quatre notes, avant comme après.
 - Sonde d'alignement du pied de page à 1440 px : un écart (5,8 px) avant, aucun après. Les écarts restants sont ceux des colonnes voulues, listés plus haut.
 - JSON-LD : 0 erreur sur 1 461 fichiers ; le hook `pre-push` passe.
+
+## Passe téléphone et ordinateur (22 décembre 2026)
+
+Passe sur tout le site, parti du commit `77f0c8e` après fusion de `main` : `/`, `/en/` et `/404.html`, à 320, 360, 390, 768, 1024, 1440 et 1920 px, plus 40 formats pour la section Contact (960 à 2560 px de large, français et anglais) et 13 pour le premier écran. Site construit et piloté : défilement, survols, doigt, menu, recherche, dictionnaire, bascule de langue, clavier, mouvement réduit, sans JavaScript, sans WebGL. Six tours de relecture indépendante sur captures et sur le site ouvert (notes dans `revue.md`).
+
+### Constats corrigés
+
+| Constat | Page | Largeur | Sort |
+|---|---|---|---|
+| « Me contacter » n'ouvre que le logiciel de messagerie : sans logiciel réglé, rien ne se passe. | `/`, `/en/` | toutes | `71fc85f`, `f0c67e6` : la page va aussi à la section Contact ; l'adresse entière et « Copier l'adresse » tiennent dans l'écran, à 18 formats de 320 × 568 à 1920 × 1080 |
+| « Me contacter » tombe sous l'écran à 1366 × 650. | `/`, `/en/` | portables bas | `36101ea` : bouton entier, 38 px de marge au moins, à 13 formats de 1024 × 640 à 2560 × 1300 |
+| Portrait du contact sombre et plat, regard illisible, haut de tête coupé net. | `/`, `/en/` | toutes | `e3dad65`, `36101ea`, `c4bcd98` : redessiné depuis la photo noir et blanc, trois dessins selon l'écran (95, 118 et 139 lignes) |
+| Titre et adresse passent sur le portrait quand la fenêtre est haute ou très large. | `/`, `/en/` | 960 px et plus | `68e19d8`, `c4bcd98` : corps borné à 10,3 % de la largeur, titre toujours sur deux lignes ; 33 px au moins entre le texte et le portrait aux 40 formats |
+| Crâne du portrait d'accueil coupé à plat ; « c » de « Loïc » rogné à droite. | `/`, `/en/` | toutes ; 390 et 768 px | `68e19d8` : haut de tête arrondi, 24 rangées ajoutées à `portrait-figure.webp` ; le masque du nom laisse passer la lettre |
+| Passage du crème au noir sans lien avec le reste du dessin. | `/`, `/en/` | toutes | `6ebc869` : jointures en lignes qui s'épaississent |
+| Cadres beiges autour des captures et des pages dessinées ; cartes grises de « À la une », carrousel qui cache deux contenus sur trois au téléphone. | `/`, `/en/` | toutes | `f0c67e6`, `e3dad65` : trame de lignes jusqu'au bord de l'écran, une grande couverture et trois lignes, plus de carrousel |
+| Pavés de texte sans entrée dans « Ce que je fais ». | `/`, `/en/` | toutes | `9018362` : la première phrase de chaque métier passe au pas Accroche ; mots inchangés |
+| Page 404 sans image. | `/404.html` | toutes | `6ebc869` : « 404 » en lignes, chaque chiffre réagit |
+| La recherche ne rapproche ni « noeud » de « nœud », ni les accents, ni les apostrophes. | `/`, `/en/` | toutes | `6ebc869` : 8 contenus pour « noeud » au lieu de 6 ; mot cherché surligné |
+| Rien ne dit que le portrait se lit à la loupe. | `/`, `/en/` | toutes | `6ebc869` : la loupe s'y promène seule une fois |
+| « Une autre définition » change de place à chaque appui ; une définition peut revenir tout de suite ; des extraits coupés en pleine phrase. | `/`, `/en/` | 390 px surtout | `e3dad65`, `36101ea`, `c4bcd98` : 0,2 px d'écart entre deux appuis ; aucune définition ne revient avant que toutes soient passées ; les définitions entières (97) passent avant les extraits coupés (68) |
+| Liens de paragraphe de 26 à 32 px au doigt, souvent d'une ligne à l'autre. | toutes | écrans tactiles | `68e19d8`, `c4bcd98` : 44 px, sans recouvrement ; plus aucune cible sous 44 px |
+| Première coche et cadre de lecture collés dans la page « Installation » dessinée. | `/`, `/en/` | 960 px et plus | `c4bcd98` : environ 13 et 9 px d'écart à 1440 px. Écarté le 28 novembre par crainte d'une ligne en plus : vérifié à cinq largeurs et dans les deux langues, la note tient sur une ligne |
+| Feuille de style servie avec ses commentaires ; portrait demandé tard. | toutes | toutes | `fd7cf51` : commentaires retirés à la construction, préchargement |
+| Après « Copier l'adresse » sur une page servie sans https, le focus repart en haut. | toutes | aperçu local | `c4bcd98` : le focus revient au bouton |
+
+### Écartés
+
+- Apostrophes typographiques, phrase de l'accueil au-dessus du portrait au téléphone, vide sous « Développement », clé minisign, « Contact » à côté de « Me contacter », couvertures en couleurs : déjà tranchés.
+- Anneau de focus rond sur le sélecteur de langue : il se confondait avec l'anneau de la langue active ; le cadre carré est celui de tout le site.
+- Netteté du portrait animé dans les captures : le rendu logiciel dessine exprès à la densité 1.
+
+### Proposés à Loïc
+
+1. Un accès au contact au milieu de la page : « Me contacter » à la fin de « Ce que je fais ».
+2. Dire « en français et en anglais » dans la phrase de l'accueil.
+3. Placer « Ce que je fais » avant l'index des 434 contenus.
+4. Remplacer « Je vibe code des logiciels Bitcoin open source » par un verbe neutre.
+5. Sur `/en/`, mettre à la une des contenus en anglais : deux des quatre sont en français.
+
+### Mesures
+
+Réseau bridé à 1,6 Mbit/s, serveur compressé, médianes de trois tours, avant et après mesurés en même temps.
+
+| | Téléphone avant | après | Ordinateur avant | après |
+|---|---|---|---|---|
+| Premier affichage et plus grand élément | 624 ms | 560 ms | 760 ms | 756 ms |
+| Portrait animé | 2 225 ms | 1 803 ms | 2 644 ms | 2 167 ms |
+| Décalage de mise en page (CLS) | 0,0066 | 0,0005 | 0,0148 | 0,0002 |
+| Premier écran | 275 Ko | 274 Ko | 281 Ko | 280 Ko |
+| Visite entière, chaque image chargée | 454 Ko | 424 Ko | 434 Ko | 434 Ko |
+
+- Aucun défilement horizontal ni erreur de console de 320 à 1920 px, en français et en anglais.
+- axe-core : 0 violation (`/`, `/en/`, 404, menu ouvert). Texte à 200 % : aucun débordement, aucun texte coupé. Anneau de focus : 14:1 au moins.
+- Clavier : 61 arrêts à 390 px, 68 à 1440 px, 17 sur la 404, dans les deux sens ; tous finissent visibles.
+- JSON-LD : 0 erreur sur 1 461 fichiers. Adresses, balises `meta`, liens canoniques et JSON-LD identiques à l'octet près à ceux de `77f0c8e` ; `.well-known` identique à `main`.
