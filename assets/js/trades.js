@@ -1,7 +1,7 @@
 // Ce que je fais : les mêmes lignes dessinent trois pages, une par métier.
 // Une page de tutoriel qui s'écrit, une page de documentation dont les commandes se cochent,
 // un éditeur de code et ses tests qui passent. Chaque mot est un trait ; une règle de lecture
-// (le curseur, le doigt ou le défilement) rend les mots lisibles là où elle passe.
+// (le curseur, le doigt ou le défilement) rend les mots lisibles là où elle passe, une phrase entière à la fois.
 
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -26,7 +26,7 @@ const F_CODE = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace';
 // Les mots des trois pages, dans la langue de la page (<html lang>).
 const TX = document.documentElement.lang === 'en' ? {
   h: 'Setting up your first Bitcoin node',
-  p: "A node checks every block and every transaction on its own. You no longer have to take a server's word for your balance.",
+  p: ['A node checks every block and every transaction on its own.', "You no longer have to take a server's word for your balance."],
   cap: 'Your node talks directly to the other nodes on the network.',
   steps: ['Download Bitcoin Core', 'Verify the file signature', 'Run the first sync'],
   nav: ['Installation', 'Getting started', 'Configuration', 'CLI reference', 'Release notes'],
@@ -40,7 +40,7 @@ const TX = document.documentElement.lang === 'en' ? {
   test: ['fn ten_addresses() {', '    assert_eq!(addresses(&xpub, 10).len(), 10);'], kw: 'assert_eq!(addresses(&xpub,',
 } : {
   h: 'Mettre en place son premier nœud Bitcoin',
-  p: "Un nœud vérifie lui-même chaque bloc et chaque transaction. Vous n'avez plus besoin de croire un serveur sur parole pour connaître votre solde.",
+  p: ['Un nœud vérifie lui-même chaque bloc et chaque transaction.', "Vous n'avez plus besoin de croire un serveur sur parole pour connaître votre solde."],
   cap: 'Votre nœud parle directement aux autres nœuds du réseau.',
   steps: ['Télécharger Bitcoin Core', 'Vérifier la signature du fichier', 'Lancer la première synchronisation'],
   nav: ['Installation', 'Premiers pas', 'Configuration', 'Référence de la CLI', 'Notes de version'],
@@ -59,9 +59,12 @@ const TX = document.documentElement.lang === 'en' ? {
 // Interligne : élargi quand la page a de la place, pour qu'elle remplisse son panneau.
 let G = 1;
 
-// Un « stylo » qui pose les mots en traits, avec retour à la ligne.
+// Un « stylo » qui pose les mots en traits, avec retour à la ligne. Chaque appel est une unité de lecture (« u ») :
+// une phrase, une étape ou une commande, que la règle lit d'un bloc. Deux appels peuvent partager la même (un commentaire sur deux lignes).
+let UNIT = 0;
 function makePen(ctx, out) {
   return function flow(text, o) {
+    const u = o.u || ++UNIT;
     const font = `${o.weight || 500} ${o.size}px ${o.family}`;
     ctx.font = font;
     const space = ctx.measureText(' ').width;
@@ -91,7 +94,7 @@ function makePen(ctx, out) {
     }
     function push(word, bx, by, bw) {
       const col = typeof o.col === 'function' ? o.col(word) : o.col;
-      out.push({ word, font, size: o.size, lh, x: bx, y: by, w: bw, h: Math.max(2, o.size * (o.thick || 0.36) * 1.25), col, tcol: o.tcol || C.ink, write: o.write || 0, show: !!o.show });
+      out.push({ u, word, font, size: o.size, lh, x: bx, y: by, w: bw, h: Math.max(2, o.size * (o.thick || 0.36) * 1.25), col, tcol: o.tcol || C.ink, write: o.write || 0, show: !!o.show });
     }
     return y + lh / 2;
   };
@@ -123,8 +126,8 @@ function page(i, W, H, f, ctx, rich = false) {
     const hl = wrap(ctx, TX.h, w0);
     hl.forEach((s, n) => text('a-h' + n, s, x0, y + f * 1.72 * (0.55 + n * 1.12), f * 1.72, 780, F_UI, C.ink));
     y += f * 1.72 * (hl.length * 1.12) + f * 0.9;
-    y = flow(TX.p,
-      { x: x0, y, w: w0, size: f, family: F_TEXT, lh: f * 1.75, col: C.bar, write: 1 });
+    // une phrase par paragraphe : la règle l'englobe sans mordre sur la suivante
+    TX.p.forEach((s) => { y = flow(s, { x: x0, y, w: w0, size: f, family: F_TEXT, lh: f * 1.75, col: C.bar, write: 1 }) + f * 0.25; });
     y += f * 0.9;
     const bh = narrow ? f * 4.2 : Math.min(f * 7.2, Math.max(f * 4.6, sh * 0.2));
     box('block', x0, y, w0, bh, C.bone, 3);
@@ -243,7 +246,7 @@ function page(i, W, H, f, ctx, rich = false) {
       const ind = ctx.measureText(' ').width * lead;
       const comment = s.startsWith('//');
       const ry = y;
-      y = flow(s.trimStart(), { x: x0 + ind, y, w: w0 - ind, size: cs, family: F_CODE, lh: clh, indent: cs * 2.4, thick: 0.42,
+      y = flow(s.trimStart(), { u: comment ? 'note' : 0, x: x0 + ind, y, w: w0 - ind, size: cs, family: F_CODE, lh: clh, indent: cs * 2.4, thick: 0.42,
         col: (w) => (comment ? C.code : KW.has(w) ? C.mark : C.pale), tcol: comment ? C.pale : C.paper });
       if (!narrow && y - ry > clh * 1.5) L.fit = false;
       text('c-l' + ln, String(ln), sx + gw - cs * 0.7, ry + clh * G / 2, Math.max(10, cs * 0.8), 500, F_CODE, C.code, 'right');
@@ -311,16 +314,15 @@ export function build(i, W, H, ctx) {
   // étendue du texte, pour que la règle de lecture parcoure la page et pas le vide
   const ys = L.bars.map((b) => b.y).concat(L.texts.map((t) => t.y));
   L.top = Math.min(...ys); L.bottom = Math.max(...ys);
-  // les bouts de ligne (« } », la fin d'un paragraphe) : la règle ne s'y arrête pas d'elle-même, il n'y a rien à lire
-  const side = L.boxes.side, rows = new Map();
+  // chaque unité connaît son étendue ; trop courte (« } », « (0..n) »), la règle ne s'y arrête pas d'elle-même : il n'y a rien à lire
+  L.units = new Map();
   for (const b of L.bars) {
-    const key = `${side && b.x < side.x + side.w ? 's' : ''}${Math.round(b.y)}`;
-    const r = rows.get(key) || { x0: Infinity, x1: -Infinity, bars: [] };
-    r.x0 = Math.min(r.x0, b.x); r.x1 = Math.max(r.x1, b.x + b.w); r.bars.push(b);
-    rows.set(key, r);
+    const r = L.units.get(b.u) || { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity, bars: [] };
+    r.x0 = Math.min(r.x0, b.x); r.x1 = Math.max(r.x1, b.x + b.w); r.y0 = Math.min(r.y0, b.y); r.y1 = Math.max(r.y1, b.y); r.bars.push(b);
+    L.units.set(b.u, r);
   }
-  const widest = Math.max(...[...rows.values()].map((r) => r.x1 - r.x0));
-  for (const r of rows.values()) if (r.x1 - r.x0 < widest * 0.42) r.bars.forEach((b) => { b.stub = true; });
+  const widest = Math.max(...[...L.units.values()].map((r) => r.x1 - r.x0));
+  for (const r of L.units.values()) if (r.x1 - r.x0 < widest * 0.42) r.bars.forEach((b) => { b.stub = true; });
   return L;
 }
 
@@ -446,8 +448,8 @@ function drawScene(ctx, W, H, M, words, lens) {
   for (const b of M.bars) {
     if (b.w <= 0.4 || b.a <= 0.01) continue;
     // la sortie du terminal se lit toujours ; le reste seulement sous la règle
-    // sous la règle : seulement les mots entiers, posés sur la ligne qu'elle lit
-    const inside = words && Math.abs(b.y - lens.y) < lens.h * 0.32 && b.x >= lens.x - lens.w / 2 + 2 && b.x + b.full <= lens.x + lens.w / 2 - 2;
+    // sous la règle : seulement les mots entiers de la phrase qu'elle lit
+    const inside = words && b.src.u === lens.u && Math.abs(b.y - lens.y) < lens.h / 2 - b.src.size * 0.5 && b.x >= lens.x - lens.w / 2 + 2 && b.x + b.full <= lens.x + lens.w / 2 - 2;
     if ((inside || b.src.show) && Math.abs(b.w - b.full) < 0.5) {
       ctx.globalAlpha = b.a;
       ctx.font = b.src.font;
@@ -599,31 +601,31 @@ export async function initTrades({ frames, kick, reduce }) {
       const zones = ['block', 'side'].map((k) => Lc.boxes[k]).filter((bx) => bx && Lc.bars.some((b) => inBox(bx, b.x + 1, b.y)));
       let zone = pinned ? zones.find((bx) => inBox(bx, px, py)) || null : null;
       const inZone = (b) => (zone ? inBox(zone, b.x + 1, b.y) : !zones.some((bx) => inBox(bx, b.x + 1, b.y)));
-      // seulement les lignes déjà écrites
-      let pool = Lc.bars.filter((b) => inZone(b) && reveal(b, q) > 0.99);
+      // seulement les phrases déjà écrites jusqu'au bout
+      const open = new Set(Lc.bars.filter((b) => reveal(b, q) <= 0.99).map((b) => b.u));
+      let pool = Lc.bars.filter((b) => inZone(b) && !open.has(b.u));
       if (!pool.length) pool = Lc.bars;
       if (!pinned) { const full = pool.filter((b) => !b.stub); if (full.length) pool = full; }
-      // la règle se cale sur la ligne la plus proche et l'englobe en entier : jamais de moitiés de mots
+      // la règle se cale sur la phrase la plus proche et l'englobe en entier, sur une ou plusieurs lignes : jamais de mots ni de phrases coupés
       let best = null;
       for (const b of pool) if (!best || Math.abs(b.y - py) < Math.abs(best.y - py)) best = b;
       if (best) {
         if (!pinned) zone = zones.find((bx) => inBox(bx, best.x + 1, best.y)) || null;
-        const row = pool.filter((b) => Math.abs(b.y - best.y) < 1 && (zone ? inBox(zone, b.x + 1, b.y) : true));
-        const x0 = Math.min(...row.map((b) => b.x)), x1 = Math.max(...row.map((b) => b.x + b.w));
+        const { x0, x1, y0, y1 } = Lc.units.get(best.u);
         const padx = best.size * 0.7;
         if (zone) { tx = zone.x + zone.w / 2; tw = zone.w - 6; }
         else { tx = (x0 + x1) / 2; tw = x1 - x0 + padx * 2; }
-        ty = best.y; th = Math.min(best.size * 2.05, best.lh * 0.96);
+        ty = (y0 + y1) / 2; th = y1 - y0 + Math.min(best.size * 2.05, best.lh * 0.96); l.u = best.u;
       } else { tx = px; ty = py; tw = f * 10; th = f * 2; }
       l.dark = best ? (best.tcol[0] + best.tcol[1] + best.tcol[2]) / 765 > 0.6 : 0;
       const k = pinned ? 1 - Math.pow(0.0005, dt) : 1 - Math.pow(0.002, dt);
       const first = !l.w;
       l.x = first ? tx : lerp(l.x, tx, k); l.y = first ? ty : lerp(l.y, ty, k);
       l.w = first ? tw : lerp(l.w, tw, k); l.h = first ? th : lerp(l.h, th, k);
-      l.on = lerp(l.on, on, k); l.r = Math.min(l.h / 2, l.h * 0.42);
+      l.on = lerp(l.on, on, k); l.r = Math.min(l.h * 0.42, (best ? best.size : f) * 0.86);
       const moving = Math.abs(l.x - tx) + Math.abs(l.y - ty) + Math.abs(l.w - tw) > 0.4 || Math.abs(l.on - on) > 0.01;
       if (moving || l.hold > 0) again = true;
-      const sig = [from, to, t.toFixed(4), qa.toFixed(4), qb.toFixed(4), l.x.toFixed(1), l.y.toFixed(1), l.w.toFixed(1), l.on.toFixed(2)].join();
+      const sig = [from, to, t.toFixed(4), qa.toFixed(4), qb.toFixed(4), l.x.toFixed(1), l.y.toFixed(1), l.w.toFixed(1), l.h.toFixed(1), l.on.toFixed(2)].join();
       if (sig === st.sig) continue;
       st.sig = sig;
       Object.assign(st, { from, to, t, qa, qb });
