@@ -274,11 +274,12 @@ function initMagnetic() {
 // Copie : l'API du presse-papiers, ou l'ancienne méthode quand la page n'est pas servie en https (aperçu local).
 async function copyText(s) {
   if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(s);
-  const ta = document.createElement('textarea');
+  const ta = document.createElement('textarea'), avant = document.activeElement;
   ta.value = s; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
   document.body.appendChild(ta); ta.select();
   const ok = document.execCommand('copy');
   ta.remove();
+  avant?.focus({ preventScroll: true }); // le champ de copie prenait le focus : il revient au bouton
   if (!ok) throw new Error('copy');
 }
 function initCopy() {
@@ -484,6 +485,9 @@ function initDict() {
   const pick = (all) => {
     // aucune définition ne revient avant que toutes soient passées
     let list = all.filter((d) => sound(d) && !drawn.has(d.t));
+    // celles qui tiennent entières passent avant celles que l'extrait coupe en pleine phrase
+    const whole = list.filter((d) => !d.d.endsWith('…'));
+    if (whole.length) list = whole;
     if (!list.length) { drawn.clear(); list = all.filter(sound); }
     const curLetter = current.charAt(0);
     let d = null;

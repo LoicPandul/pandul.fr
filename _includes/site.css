@@ -1214,7 +1214,7 @@ html.js .dict-stage.is-live .dict-letter { display: none; }
 .note .link { display: inline; padding: 12px 0; }
 /* au doigt : deux liens dans un même paragraphe, parfois d'une ligne à l'autre ; chacun s'étend du côté libre, 44 px sans se recouvrir */
 @media (pointer: coarse) {
-  .dict-text > p > .link:first-of-type, .trade > p > .link:first-of-type { padding-top: 18px; }
+  .dict-text > p > .link:first-of-type, .trade > p > .link:first-of-type, .lost p:not(.actions) > .link { padding-top: 18px; }
   .dict-text > p > .link:last-of-type, .trade > p > .link:last-of-type { padding-bottom: 18px; }
 }
 .defn.is-changing .defn-text, .defn.is-changing .defn-term { opacity: 0.25; }
@@ -1300,13 +1300,13 @@ html.js .defn:not(.is-drawn) .defn-text, html.js .defn:not(.is-drawn) .defn-term
   /* le titre et l'adresse grandissent avec l'écran sans jamais atteindre le portrait : 10,3vw leur laisse au moins 32 px */
   .contact { --s-display: min(10.5rem, 16svh, 10.3vw); display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); }
   .contact > * { grid-column: 1 / 13; }
-  .contact > .contact-title { grid-column: 1 / 10; grid-row: 1; }
+  .contact > .contact-title { grid-column: 1 / 10; grid-row: 1; max-width: 5.7em; } /* toujours deux lignes : sur une seule, dès 2 070 px, le titre passait sur le portrait */
   .contact > .contact-lead { grid-column: 1 / 8; grid-row: 2; }
-  /* le portrait en lignes se tient à droite du titre et de l'adresse, posé sur la ligne de l'adresse, jusqu'au bord de l'écran ;
+  /* le portrait en lignes se tient à droite du titre et de l'adresse, posé sur la ligne de l'adresse, l'épaule sur la marge ;
      il prend la hauteur du texte sans l'étirer : l'écart titre → accroche reste le jeton */
-  .contact > .contact-photo { position: relative; grid-column: 8 / 13; grid-row: 1 / 4; align-self: stretch; width: auto; margin: 0 calc(-1 * var(--margin)) 0 0; }
+  .contact > .contact-photo { position: relative; grid-column: 8 / 13; grid-row: 1 / 4; align-self: stretch; width: auto; margin: 0; }
   .contact > .contact-photo picture { position: absolute; inset: 0; }
-  .contact > .contact-photo img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
+  .contact > .contact-photo img { width: 100%; height: 100%; object-fit: contain; object-position: right bottom; }
   .contact > .contact-mail { grid-column: 1 / 10; grid-row: 3; }
 }
 .contact-copy { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin: 44px 0 0; min-height: 52px; } /* l'adresse a un interligne de 0,9 : ses jambages mangent le haut de l'écart */

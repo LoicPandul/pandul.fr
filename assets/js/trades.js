@@ -176,7 +176,7 @@ function page(i, W, H, f, ctx, rich = false) {
     y = flow(TX.bp,
       { x: mx, y, w: mw, size: f * 0.95, family: F_TEXT, lh: f * 1.7, col: C.bar });
     y += f * 0.9;
-    const cs = f * (narrow ? 0.95 : 0.84), clh = cs * 2;
+    const cs = f * (narrow ? 0.95 : 0.8), clh = cs * 2.1;
     const rows = [
       ['$ sha256sum --check --ignore-missing SHA256SUMS', 1],
       ['app-1.4.2-linux.tar.gz: OK', 0],
@@ -187,7 +187,7 @@ function page(i, W, H, f, ctx, rich = false) {
     if (narrow) rows.splice(3);
     const cy0 = y;
     y += cs * 0.9;
-    const cw = mw - f * 2.6;
+    const cw = mw - f * 3;
     let k = 0;
     rows.forEach(([s, chk]) => {
       const ry = y;
@@ -200,7 +200,7 @@ function page(i, W, H, f, ctx, rich = false) {
     box('block', mx, cy0, mw, y - cy0, C.ink, 5);
     y += f * 1;
     const ny0 = y;
-    y = flow(TX.note, { x: mx + f, y: y + f * 0.2, w: mw - f, size: f * 0.9, weight: 560, family: F_UI, lh: f * 1.7, col: C.barDark, thick: 0.36 });
+    y = flow(TX.note, { x: mx + f * 1.5, y: y + f * 0.2, w: mw - f * 1.5, size: f * 0.9, weight: 560, family: F_UI, lh: f * 1.7, col: C.barDark, thick: 0.36 });
     box('rule', mx, ny0, 3, y - ny0 + f * 0.2, C.mark, 0);
     if (rich) {
       // une deuxième partie quand le panneau est haut
