@@ -82,6 +82,7 @@
     {%- assign une_a = site.data.ecrits | where: "platform", "Wizardsardine" | sort: "date" | reverse | first -%}
     {%- assign une_v = site.data.audio-video | where: "featured", true | first -%}
     {%- assign unes = "" | split: "" | push: une_f | push: une_d | push: une_a | push: une_v %}
+    {%- assign unes_urls = unes | map: "url" %}
     <h4 class="works-sub" data-reveal>{{ t.works.featured }}</h4>
     <div class="works-bento">
       {%- for w in unes %}
@@ -157,6 +158,8 @@
         {%- for w in items -%}
           {%- assign j = forloop.index0 -%}
           {%- assign k = j | times: 2 | plus: 1 | times: 1000000 | divided_by: size | plus: 10000000 -%}
+          {%- comment -%} un contenu à la une ne revient pas dès les premières lignes de l'index, juste dessous {%- endcomment -%}
+          {%- if unes_urls contains w.url -%}{%- assign k = k | plus: 300000 -%}{%- endif -%}
           {%- capture key %}{{ k }}-{{ gi | plus: 10 }}-{{ j | plus: 1000 }}{% endcapture -%}
           {%- assign keys = keys | push: key -%}
         {%- endfor -%}
@@ -305,7 +308,11 @@
 
 <section class="contact" id="contact" aria-labelledby="t-contact">
   <figure class="contact-photo" data-reveal="wipe" style="--d:1">
-    <img src="{{ '/assets/img/lignes/portrait-contact.webp' | relative_url }}" alt="{{ t.contact.alt }}" width="720" height="647" loading="lazy" decoding="async">
+    <picture>
+      {%- comment -%} Au téléphone, moins de lignes, plus épaisses : à 200 px de large, celles de l'ordinateur se touchent. {%- endcomment %}
+      <source media="(max-width: 959px)" srcset="{{ '/assets/img/lignes/portrait-contact-600.webp' | relative_url }}" width="600" height="675">
+      <img src="{{ '/assets/img/lignes/portrait-contact-1200.webp' | relative_url }}" alt="{{ t.contact.alt }}" width="1200" height="1350" loading="lazy" decoding="async">
+    </picture>
   </figure>
   <h2 class="display contact-title line-reveal" id="t-contact">{{ t.contact.title }}</h2>
   <p class="lead contact-lead" data-reveal style="--d:1">{{ t.contact.lead }}</p>

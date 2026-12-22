@@ -273,6 +273,9 @@ main .trade :is(a, button) { scroll-margin-top: calc(var(--bar-h) + 76px); }
 }
 .btn:disabled, .btn[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
 
+/* l'espace de Mona Sans est étroite : à 15 px, « Me contacter » se lisait en un mot */
+.btn, .bar-nav, .bar-name, .hero-actions .link, .defn-actions .link, .stage-caption, .note, figcaption, .brand-count, .badge, .toggle, .wi-meta, .works-status { word-spacing: 0.08em; }
+
 /* Badge : une étiquette d'information, jamais cliquable seule */
 .badge {
   display: inline-flex;
@@ -457,7 +460,7 @@ html.js .bar.is-top .bar-name, html.js .bar.is-top .bar-cta { opacity: 0; visibi
   position: relative;
   flex: none;
   display: flex;
-  gap: 4px;
+  gap: 6px;
   padding: 3px;
   border-radius: 999px;
   background: var(--surface);
@@ -472,7 +475,7 @@ html.js .bar.is-top .bar-name, html.js .bar.is-top .bar-cta { opacity: 0; visibi
   width: var(--lw); height: var(--lw);
   border-radius: 50%;
   background: var(--fg);
-  transform: translateX(calc(var(--on) * (var(--lw) + 4px)));
+  transform: translateX(calc(var(--on) * (var(--lw) + 6px)));
   transition: transform var(--t-ui) cubic-bezier(0.3, 1.35, 0.45, 1), background-color var(--t-answer) ease;
 }
 .lang-opt {
@@ -485,7 +488,7 @@ html.js .bar.is-top .bar-name, html.js .bar.is-top .bar-cta { opacity: 0; visibi
   -webkit-tap-highlight-color: transparent;
 }
 /* zone de toucher de 44 px sans grossir l'interrupteur */
-.lang-opt::after { content: ""; position: absolute; inset: -9px -2px; }
+.lang-opt::after { content: ""; position: absolute; inset: -9px -3px; }
 .lang-opt:first-child::after { left: -15px; }
 .lang-opt:last-child::after { right: -13px; }
 .lang-opt svg {
@@ -600,7 +603,7 @@ main > section { padding: var(--section) var(--margin) 0; }
 @keyframes rise { from { transform: translateY(104%); } to { transform: none; } }
 /* l'offre se lit en deuxième, juste après le nom : elle prend le pas Titre, en Literata */
 .hero-lead { margin-top: var(--lead-gap); font-size: var(--s-title); line-height: 1.24; }
-.hero-lead mark { background: var(--hl); color: var(--ink); padding: 0 0.12em; margin: 0 -0.12em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.hero-lead mark { background: var(--hl); color: var(--ink); padding: 0 0.12em; margin: 0 -0.05em 0 -0.02em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 /* au chargement, le surligneur passe sur le mot une fois le nom monté */
 @media (prefers-reduced-motion: no-preference) {
   html.js .hero-lead mark { animation: hl-stroke 0.48s 0.62s var(--ease-io) backwards; }
@@ -665,6 +668,8 @@ html:not(.js) .only-hover, html:not(.js) .only-touch { display: none; }
   }
   /* le nom prend la hauteur libre de la colonne ; sur un écran bas, il cède la place à l'accroche et au bouton */
   .hero-name { flex-direction: column; font-size: clamp(9rem, min(17vw, 24svh), 17rem); }
+  @media (min-height: 860px) { .hero-name { font-size: min(17vw, 27svh, 20rem); } }
+  @media (min-height: 1000px) { .hero-name { font-size: min(17vw, 30svh, 20rem); } }
   .hero-stage {
     grid-column: 7 / 13;
     /* le portrait part de la colonne 7, comme partout, et va jusqu'au bord */
@@ -891,7 +896,6 @@ a.brand-link:focus-visible { color: var(--ink); }
   .works-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gutter); }
   .wb-1 { margin-right: var(--stage-gap); }
   .wb-rest { display: grid; grid-auto-rows: 1fr; }
-  .wb-card { grid-template-areas: "tags go" "title go"; column-gap: 32px; }
   .wb-1 .wb-card { padding-bottom: 0; }
   .wb-cover { margin: 0 0 16px calc(-1 * var(--margin)); padding: 42px 42px 43px var(--margin); }
 }
@@ -958,9 +962,10 @@ a.brand-link:focus-visible { color: var(--ink); }
 /* Un panneau de lignes par métier : collé à gauche sur ordinateur, un par métier au téléphone. */
 .trades { display: grid; gap: var(--head-gap); }
 .trades-stage { display: none; }
-.trade-canvas { display: block; width: 100%; background: var(--plate); touch-action: pan-y; }
+/* la page dessinée (trades.js) est posée sur la même trame que les captures, jusqu'au bord de l'écran */
+.trade-canvas { display: block; max-width: none; width: calc(100% + 2 * var(--margin)); margin-inline: calc(-1 * var(--margin)); background: repeating-linear-gradient(to bottom, var(--ink-soft) 0 1px, transparent 1px 7px); touch-action: pan-y; }
 .trade-solo { display: none; }
-html.js .trade-solo { display: block; height: min(108vw, 520px); margin: 4px 0 28px; }
+html.js .trade-solo { display: block; height: min(108vw, 520px); margin-block: 4px 28px; }
 .trades-index { position: relative; display: flex; gap: clamp(16px, 2.4vw, 36px); list-style: none; margin: 0; padding: 0 0 12px; }
 .trades-index::before, .trades-index::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--plate); }
 .trades-index::after { background: var(--ink); transform-origin: 0 50%; transform: scaleX(var(--tp, 0)); }
@@ -1046,7 +1051,7 @@ html.js .trade-solo { display: block; height: min(108vw, 520px); margin: 4px 0 2
   .trades-stage { display: block; grid-column: 1 / 7; grid-row: 2; align-self: stretch; margin-right: var(--stage-gap); }
   /* remonté de 5 px : les onglets se lisent sur la ligne du titre du premier métier */
   .trades-stage-in { position: sticky; top: calc(var(--bar-h) + 20px); display: grid; gap: 18px; margin-top: -5px; }
-  .trades-stage .trade-canvas { height: min(calc(100svh - var(--bar-h) - 130px), 700px); }
+  .trades-stage .trade-canvas { width: calc(100% + var(--margin)); margin-right: 0; height: min(calc(100svh - var(--bar-h) - 130px), 700px); }
   .trades-list { grid-column: 7 / 13; grid-row: 2; }
   html.js .trade-solo { display: none; }
   /* le même écart entre deux métiers ; le dernier, court, tient l'écran assez longtemps pour que sa page se dessine,
@@ -1104,9 +1109,19 @@ html.js .trade-solo { display: block; height: min(108vw, 520px); margin: 4px 0 2
 .course-title { text-wrap: balance; }
 .course-title > span { padding: 0 0.12em; margin: 0 -0.12em; -webkit-box-decoration-break: clone; box-decoration-break: clone; background: var(--hl); background-size: 0 1.1em; transition: background-size var(--t-ui) var(--ease-out); }
 @media (hover: hover) { .courses a:hover .course-title > span { background-size: 100% 1.1em; } }
-.plate { margin: 32px 0 0; padding: clamp(20px, 2.4vw, 32px); background: var(--surface); border: 1px solid var(--border); }
-.plate picture { display: block; }
-.plate img { display: block; width: 100%; height: auto; }
+/* une vraie capture se pose sur la trame de lignes de la page (le trait le plus fin du portrait), qui va jusqu'au bord de
+   l'écran : la documentation de Bark Pay ici, l'accueil de Gerfaut plus bas */
+.plate { margin: 32px 0 0; }
+.plate picture, .gerfaut-shot {
+  display: block;
+  margin: 0 calc(-1 * var(--margin));
+  padding: 28px var(--margin);
+  background: repeating-linear-gradient(to bottom, var(--ink-soft) 0 1px, transparent 1px 7px);
+}
+.plate img, .gerfaut-shot img { display: block; width: 100%; height: auto; border: 1px solid var(--ink); background: var(--paper); }
+@media (min-width: 960px) {
+  .plate picture, .gerfaut-shot { margin: 0 calc(-1 * var(--margin)) 0 0; padding: 42px var(--margin) 43px 42px; }
+}
 .plate figcaption { margin-top: 14px; font: 520 var(--s-small)/1.45 var(--font-ui); color: var(--ink-soft); text-wrap: pretty; }
 .plate-code pre {
   margin: 0;
@@ -1206,22 +1221,14 @@ html.js .defn:not(.is-drawn) .defn-text, html.js .defn:not(.is-drawn) .defn-term
 }
 
 .gerfaut { display: grid; gap: 32px; margin-top: var(--block-gap); }
-/* la capture de l'accueil, posée sur la trame de lignes de la page (le trait le plus fin du portrait), qui va jusqu'au bord de l'écran */
-.gerfaut-shot {
-  margin: 0 calc(-1 * var(--margin));
-  padding: 28px var(--margin);
-  background: repeating-linear-gradient(to bottom, var(--ink-soft) 0 1px, transparent 1px 7px);
-}
 .gerfaut-shot picture { display: block; }
-.gerfaut-shot img { display: block; width: 100%; height: auto; border: 1px solid var(--ink); background: var(--paper); }
 .gerfaut-text > p { max-width: 56ch; }
 .gerfaut-text .title { margin-bottom: 20px; }
 @media (min-width: 960px) {
   .gerfaut { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: 0; }
   .gerfaut-text { grid-column: 1 / 7; }
   .gerfaut { align-items: center; }
-  .gerfaut-shot { grid-column: 7 / 13; margin: 0 calc(-1 * var(--margin)) 0 0; padding: 42px var(--margin) 43px 42px; }
-
+  .gerfaut-shot { grid-column: 7 / 13; }
 }
 
 /* Contact */
@@ -1270,7 +1277,8 @@ html.js .defn:not(.is-drawn) .defn-text, html.js .defn:not(.is-drawn) .defn-term
   .contact-mail a:hover { color: var(--ink); }
   .contact-mail a:hover::before { transform: scaleX(1); }
 }
-.contact-photo { margin: 0 0 20px; width: min(60vw, 300px); }
+.contact-photo { margin: 0 0 20px; width: min(54vw, 300px); }
+.contact-photo picture { display: block; }
 @media (max-width: 599px) { .contact .contact-mail { margin-top: 32px; } .contact .contact-copy { margin-top: 36px; } }
 .contact-photo img { width: 100%; height: auto; }
 @media (min-width: 960px) {
@@ -1278,10 +1286,11 @@ html.js .defn:not(.is-drawn) .defn-text, html.js .defn:not(.is-drawn) .defn-term
   .contact > * { grid-column: 1 / 13; }
   .contact > .contact-title { grid-column: 1 / 10; grid-row: 1; }
   .contact > .contact-lead { grid-column: 1 / 8; grid-row: 2; }
-  /* le portrait en lignes se tient à droite du titre et de l'accroche, posé sur la dernière ligne de l'accroche */
-  /* la photo prend la hauteur du titre et de l'accroche sans l'étirer : l'écart titre → accroche reste le jeton */
-  .contact > .contact-photo { position: relative; grid-column: 8 / 13; grid-row: 1 / 3; align-self: stretch; width: 100%; margin: 0; }
-  .contact > .contact-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: left bottom; }
+  /* le portrait en lignes se tient à droite du titre et de l'adresse, posé sur la ligne de l'adresse, jusqu'au bord de l'écran ;
+     il prend la hauteur du texte sans l'étirer : l'écart titre → accroche reste le jeton */
+  .contact > .contact-photo { position: relative; grid-column: 8 / 13; grid-row: 1 / 4; align-self: stretch; width: auto; margin: 0 calc(-1 * var(--margin)) 0 0; }
+  .contact > .contact-photo picture { position: absolute; inset: 0; }
+  .contact > .contact-photo img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
   .contact > .contact-mail { grid-column: 1 / 10; grid-row: 3; }
 }
 .contact-copy { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin: 44px 0 0; min-height: 52px; } /* l'adresse a un interligne de 0,9 : ses jambages mangent le haut de l'écart */

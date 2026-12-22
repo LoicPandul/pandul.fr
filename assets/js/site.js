@@ -134,10 +134,11 @@ document.addEventListener('focusin', (e) => {
 });
 
 /* ---------- Barre : se cache en descendant, prend la couleur du champ survolé, trait de la section en cours ---------- */
+let barY = 0;
 function initBar() {
   const bar = $('[data-bar]');
   if (!bar) return;
-  let lastY = scroll.y;
+  barY = scroll.y;
   const heroName = $('.hero-name');
   const darkFields = $$('.clients, .contact, .foot');
   const theme = $('meta[name="theme-color"]');
@@ -155,11 +156,11 @@ function initBar() {
     const now = dark || menuOpen ? '--ink' : '--paper';
     if (now !== field && theme) { field = now; theme.content = color(now); }
     if (!menuOpen) {
-      if (y > 240 && y > lastY + 4) bar.classList.add('is-hidden');
-      else if (y < lastY - 4 || y < 120) bar.classList.remove('is-hidden');
+      if (y > 240 && y > barY + 4) bar.classList.add('is-hidden');
+      else if (y < barY - 4 || y < 120) bar.classList.remove('is-hidden');
     }
     html.classList.toggle('bar-shown', !bar.classList.contains('is-hidden'));
-    lastY = y;
+    barY = y;
     return false;
   });
   const nav = $('.bar-nav', bar), mark = $('.bar-mark', bar);
@@ -451,6 +452,12 @@ function initWorks() {
 /* ---------- Dictionnaire : une autre définition ---------- */
 let letterStage = null;
 let letterFigure = null;
+// déplace la page sans que la barre le prenne pour un geste du visiteur
+function shift(dy) {
+  if (!dy) return;
+  window.scrollBy({ top: dy, behavior: 'instant' });
+  scroll.y = scroll.lastY = barY = window.scrollY;
+}
 function initDict() {
   const box = $('[data-dict]');
   if (!box) return;
@@ -471,7 +478,8 @@ function initDict() {
   // une définition au hasard : jamais celle déjà affichée ni la dernière vue, d'une autre lettre si possible
   // filet : une formule perdue à l'extraction laisse une espace avant le point ou la virgule (« l'ensemble des tels que . ») ;
   // _scripts/definitions-extraits.py réécrit désormais les formules, ce filtre ne devrait plus rien écarter
-  const sound = (d) => !/\s[.,](\s|$)/.test(d.d);
+  // les titres du dictionnaire sont en capitales : « OP_RETURN - 0X6A », « DB.LOG » y perdent leur notation exacte
+  const sound = (d) => !/\s[.,](\s|$)/.test(d.d) && !/\b0X\d|\w\.[A-Z]{2,}/.test(d.t);
   const pick = (all) => {
     const list = all.filter(sound);
     const curLetter = current.charAt(0);
@@ -488,7 +496,7 @@ function initDict() {
     current = d.t; seen = d.s;
     try { localStorage.setItem(KEY, d.s); } catch (e) { /* idem */ }
     const apply = () => {
-      const h0 = box.offsetHeight;
+      const h0 = box.offsetHeight, b0 = btn.getBoundingClientRect().top;
       const url = `${box.dataset.base}/${d.s}/`;
       // espaces insécables à l'intérieur des guillemets : « et » ne restent jamais seuls en bout de ligne
       const nbsp = (s) => s.replace(/« /g, '«\u00a0').replace(/ »/g, '\u00a0»').replace(/\.\.\.$/, '…');
@@ -505,8 +513,10 @@ function initDict() {
       if (capL) capL.textContent = letter;
       if (capT) capT.textContent = d.t;
       box.classList.remove('is-changing');
-      // au téléphone le cadre épouse la définition : il glisse vers sa nouvelle hauteur au lieu de sauter
       const h1 = box.offsetHeight;
+      // au téléphone le cadre épouse la définition : la page rattrape ce que la légende et la définition ont gagné,
+      // et « Une autre définition » ne bouge pas d'un appui à l'autre
+      if (animate && !wide()) { shift(btn.getBoundingClientRect().top - b0); return; }
       if (animate && !reduce && Math.abs(h1 - h0) > 1) {
         box.style.overflow = 'hidden';
         box.animate([{ height: `${h0}px` }, { height: `${h1}px` }], { duration: 320, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' })

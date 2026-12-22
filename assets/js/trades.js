@@ -97,11 +97,12 @@ function makePen(ctx, out) {
   };
 }
 
+// la page dessinée commence sur la marge du texte, la trame autour va jusqu'au bord de l'écran (.trade-canvas) ; mesurée dans size()
+let PAD = 20;
 function page(i, W, H, f, ctx, rich = false) {
-  // les trois métiers sur la même planche crème foncée (--plate), comme les autres panneaux du site
-  const L = { boxes: {}, bars: [], texts: [], checks: [], net: null, fit: true, f, rich, plate: C.plate };
+  const L = { boxes: {}, bars: [], texts: [], checks: [], net: null, fit: true, f, rich };
   const flow = makePen(ctx, L.bars);
-  const pad = Math.round(Math.max(12, W * 0.045));
+  const pad = PAD;
   // coins droits, comme partout sur le site (le rayon passé par les dessins est ignoré)
   const box = (k, x, y, w, h, col) => { L.boxes[k] = { x, y, w, h, col, r: 0 }; };
   const text = (k, s, x, y, size, weight, family, col, align = 'left') => L.texts.push({ k, s, x, y, font: `${weight} ${size}px ${family}`, col, align });
@@ -109,7 +110,7 @@ function page(i, W, H, f, ctx, rich = false) {
 
   if (i === 0) {
     // Une page de tutoriel, posée sur la planche
-    const sw = Math.min(W - 2 * pad, Math.max(H * 0.82, W * 0.8));
+    const sw = Math.min(W - 2 * pad, Math.max(H * 0.82, W * 0.9));
     const sx = (W - sw) / 2, sy = pad, sh = H - 2 * pad;
     box('sheet', sx, sy, sw, sh, C.sheet, 4);
     const ip = Math.max(16, sw * 0.085);
@@ -385,8 +386,7 @@ function blend(A, B, t, qa, qb) {
     }
   }
   const dark = (A.boxes.sheet.col === C.ink ? 1 - te : 0) + (B.boxes.sheet.col === C.ink ? te : 0);
-  const plate = mixc(A.plate, B.plate, te);
-  return { boxes, bars, texts, checks, net, caret, dark, plate };
+  return { boxes, bars, texts, checks, net, caret, dark };
 }
 
 function drawCheck(ctx, c) {
@@ -488,9 +488,11 @@ function render(st) {
   const A = st.layouts[st.from], B = st.layouts[st.to];
   const M = blend(A, B, st.t, st.qa, st.qb);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.fillStyle = rgba(M.plate);
-  ctx.fillRect(0, 0, W, H);
+  // fond transparent : la page est posée sur la trame de lignes du site (.trade-canvas), cernée d'un trait comme les captures
+  ctx.clearRect(0, 0, W, H);
   drawScene(ctx, W, H, M, false, null);
+  const s = M.boxes.find((b) => b.k === 'sheet');
+  if (s) { ctx.strokeStyle = rgba(C.ink); ctx.lineWidth = 1; ctx.strokeRect(Math.round(s.x) + 0.5, Math.round(s.y) + 0.5, Math.round(s.w) - 1, Math.round(s.h) - 1); }
   const l = st.lens;
   if (l.on > 0.01) {
     // la règle de lecture : sous elle, les traits redeviennent des mots
@@ -530,6 +532,7 @@ export async function initTrades({ frames, kick, reduce }) {
     if (!st.W || !st.H) { st.layouts = null; return; }
     st.dpr = Math.min(2, window.devicePixelRatio || 1);
     st.cv.width = Math.round(st.W * st.dpr); st.cv.height = Math.round(st.H * st.dpr);
+    PAD = Math.round(Math.max(12, -parseFloat(getComputedStyle(st.cv).marginLeft) || 0));
     st.layouts = [0, 1, 2].map((i) => build(i, st.W, st.H, measure));
     st.sig = '';
   }
