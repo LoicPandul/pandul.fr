@@ -18,7 +18,7 @@
     <p class="hero-body">{{ t.hero.body }}</p>
     <p class="actions hero-actions">
       <a class="btn" href="mailto:info@pandul.fr" data-magnetic>{{ t.cta }}</a>
-      <a class="link" href="#clients">{{ t.hero.trust }}</a>
+      <a class="link link-down" href="#clients">{{ t.hero.trust }}<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v15M6 13l6 6 6-6"/></svg></a>
     </p>
   </div>
   {%- comment -%} Le visuel de l'accueil : le portrait écrit avec les titres des contenus publiés (_includes/visuels/visage.html). {%- endcomment %}
@@ -207,6 +207,7 @@
     <article class="trade" aria-labelledby="t-redaction">
       <h3 class="title" id="t-redaction" data-reveal>{{ t.trades.write_title }}</h3>
       <canvas class="trade-canvas trade-solo" data-trade-canvas="0" aria-hidden="true"></canvas>
+      <p class="lead" data-reveal style="--d:1">{{ t.trades.write_lead }}</p>
       <p data-reveal style="--d:1">{{ t.trades.write_body }}</p>
       <p data-reveal style="--d:2">{{ t.trades.write_gain }}</p>
       <p data-reveal style="--d:2">{{ t.trades.write_tools }}</p>
@@ -219,7 +220,7 @@
       <ul class="courses" data-reveal style="--d:1">
         {%- for f in site.data.formations %}
         {%- assign code = f.code | downcase | remove: " " %}
-        <li><a href="{{ f.url }}" rel="noopener"><img src="{{ '/assets/img/pbn-' | append: code | append: '-thumbnail.webp' | relative_url }}" alt="" width="720" height="405" loading="lazy" decoding="async"><span class="badge badge-outline course-code">{{ f.code }}</span> <span class="course-title"{% if en %} lang="fr"{% endif %}><span>{{ f.title }}</span></span></a></li>
+        <li><a href="{{ f.url }}" rel="noopener"><img src="{{ '/assets/img/pbn-' | append: code | append: '-thumbnail.webp' | relative_url }}" alt="" width="720" height="405" loading="lazy" decoding="async"><span class="badge badge-outline course-code">{{ f.code }}</span> <span class="course-title"{% if en %} lang="fr"{% endif %}><span>{{ f.title }}</span></span><svg class="wi-go" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M9 7h8v8"/></svg></a></li>
         {%- endfor %}
       </ul>
     </article>
@@ -227,6 +228,7 @@
     <article class="trade" aria-labelledby="t-docs">
       <h3 class="title" id="t-docs" data-reveal>{{ t.trades.docs_title }}</h3>
       <canvas class="trade-canvas trade-solo" data-trade-canvas="1" aria-hidden="true"></canvas>
+      <p class="lead" data-reveal style="--d:1">{{ t.trades.docs_lead }}</p>
       <p data-reveal style="--d:1">{{ t.trades.docs_body }}</p>
       <p data-reveal style="--d:2">{{ t.trades.docs_llm }}</p>
       <figure class="plate" data-reveal="wipe" style="--d:2">
@@ -245,6 +247,7 @@
     <article class="trade" aria-labelledby="t-dev">
       <h3 class="title" id="t-dev" data-reveal>{{ t.trades.dev_title }}</h3>
       <canvas class="trade-canvas trade-solo" data-trade-canvas="2" aria-hidden="true"></canvas>
+      <p class="lead" data-reveal style="--d:1">{{ t.trades.dev_lead }}</p>
       <p data-reveal style="--d:1">{{ t.trades.dev_body }}</p>
       <p data-reveal style="--d:2">{{ t.trades.dev_qa }}</p>
     </article>

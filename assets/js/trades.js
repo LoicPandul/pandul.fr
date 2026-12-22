@@ -135,8 +135,8 @@ function page(i, W, H, f, ctx, rich = false) {
     steps.forEach((s, n) => {
       const cy = y + f * 0.95;
       L.texts.push({ k: 'a-n' + n, s: String(n + 1), x: x0 + f * 0.62, y: cy, font: `760 ${f * 0.78}px ${F_UI}`, col: C.ink, align: 'center', dot: f * 0.62 });
-      // retrait de 2,05 : le cadre de la règle de lecture, posé sur la ligne, s'arrête avant la pastille
-      y = flow(s, { x: x0 + f * 2.05, y, w: w0 - f * 2.05, size: f * 0.95, weight: 620, family: F_UI, lh: f * 1.9, col: C.barDark, thick: 0.4, write: 1 });
+      // retrait de 2,4 : le cadre de la règle de lecture, posé sur la ligne, laisse un vrai jour avant la pastille
+      y = flow(s, { x: x0 + f * 2.4, y, w: w0 - f * 2.4, size: f * 0.95, weight: 620, family: F_UI, lh: f * 1.9, col: C.barDark, thick: 0.4, write: 1 });
     });
     L.fit = y < sy + sh - ip * 0.6;
   } else if (i === 1) {
@@ -309,6 +309,16 @@ export function build(i, W, H, ctx) {
   // étendue du texte, pour que la règle de lecture parcoure la page et pas le vide
   const ys = L.bars.map((b) => b.y).concat(L.texts.map((t) => t.y));
   L.top = Math.min(...ys); L.bottom = Math.max(...ys);
+  // les bouts de ligne (« } », la fin d'un paragraphe) : la règle ne s'y arrête pas d'elle-même, il n'y a rien à lire
+  const side = L.boxes.side, rows = new Map();
+  for (const b of L.bars) {
+    const key = `${side && b.x < side.x + side.w ? 's' : ''}${Math.round(b.y)}`;
+    const r = rows.get(key) || { x0: Infinity, x1: -Infinity, bars: [] };
+    r.x0 = Math.min(r.x0, b.x); r.x1 = Math.max(r.x1, b.x + b.w); r.bars.push(b);
+    rows.set(key, r);
+  }
+  const widest = Math.max(...[...rows.values()].map((r) => r.x1 - r.x0));
+  for (const r of rows.values()) if (r.x1 - r.x0 < widest * 0.42) r.bars.forEach((b) => { b.stub = true; });
   return L;
 }
 
@@ -588,6 +598,7 @@ export async function initTrades({ frames, kick, reduce }) {
       // seulement les lignes déjà écrites
       let pool = Lc.bars.filter((b) => inZone(b) && reveal(b, q) > 0.99);
       if (!pool.length) pool = Lc.bars;
+      if (!pinned) { const full = pool.filter((b) => !b.stub); if (full.length) pool = full; }
       // la règle se cale sur la ligne la plus proche et l'englobe en entier : jamais de moitiés de mots
       let best = null;
       for (const b of pool) if (!best || Math.abs(b.y - py) < Math.abs(best.y - py)) best = b;
