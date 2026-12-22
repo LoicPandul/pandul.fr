@@ -24,20 +24,31 @@
   font-display: swap;
 }
 /* Replis calés sur les mesures des vraies polices, pour que rien ne saute au chargement. */
+/* Une famille par largeur de repli : Arial Narrow est plus étroite qu'Arial, DejaVu Serif plus large que Georgia. Les hauteurs sont celles de la vraie police, divisées par l'échelle. */
 @font-face {
   font-family: "Mona Repli";
   src: local("Arial"), local("Helvetica Neue"), local("Liberation Sans");
-  size-adjust: 96%;
+  size-adjust: 109%; ascent-override: 100%; descent-override: 29.4%; line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Mona Repli Etroit";
+  src: local("Arial Narrow"), local("Liberation Sans Narrow");
+  size-adjust: 96%; ascent-override: 113.5%; descent-override: 33.3%; line-gap-override: 0%;
 }
 @font-face {
   font-family: "Mona Repli Affiche";
-  src: local("Arial Narrow"), local("Arial"), local("Liberation Sans Narrow"), local("Liberation Sans");
-  size-adjust: 78%;
+  src: local("Arial"), local("Liberation Sans");
+  size-adjust: 79%; ascent-override: 138%; descent-override: 40.5%; line-gap-override: 0%;
 }
 @font-face {
   font-family: "Literata Repli";
-  src: local("Georgia"), local("DejaVu Serif"), local("Times New Roman");
-  size-adjust: 102%;
+  src: local("Georgia");
+  size-adjust: 102%; ascent-override: 115.7%; descent-override: 30.4%; line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Literata Repli Large";
+  src: local("DejaVu Serif");
+  size-adjust: 92%; ascent-override: 128.3%; descent-override: 33.7%; line-gap-override: 0%;
 }
 
 /* ---------- Jetons ---------- */
@@ -60,8 +71,8 @@
   --code: #948B7D;
 
   --font-ui: "Mona Sans", "Mona Repli", system-ui, sans-serif;
-  --font-display: "Mona Sans", "Mona Repli Affiche", system-ui, sans-serif;
-  --font-text: "Literata", "Literata Repli", Georgia, serif;
+  --font-display: "Mona Sans", "Mona Repli Etroit", "Mona Repli Affiche", system-ui, sans-serif;
+  --font-text: "Literata", "Literata Repli", "Literata Repli Large", Georgia, serif;
   --font-code: ui-monospace, "SF Mono", Menlo, Consolas, monospace; /* taste-skill-ignore : réservé au vrai code (commande minisign, clé) */
 
   --s-display: clamp(3.75rem, 16.6vw, 10.5rem); /* 16,6vw : « Un sujet Bitcoin » tient sur une ligne dès 360 px */
@@ -77,6 +88,12 @@
   --head-gap: clamp(48px, 6vw, 96px);  /* titre de section → son contenu, partout */
   --block-gap: clamp(72px, 8vw, 128px); /* entre deux blocs d'une même section (métiers, dictionnaire → Gerfaut, marques → réglette) */
   --bar-h: 56px;
+  --stage-gap: clamp(16px, 2.8vw, 40px); /* entre un panneau de lignes et la colonne de texte à sa droite, en plus de la gouttière */
+
+  /* le coup de surligneur : un aplat posé en image de fond, plus court que la boîte du texte, pour ne jamais couvrir
+     les jambages de la ligne du dessus (la boîte de Literata fait 1,49 em, un interligne d'accroche 1,32) */
+  --hl: linear-gradient(var(--mark), var(--mark)) 0 0.32em / 100% 1.1em no-repeat;
+  --hl-ui: linear-gradient(var(--mark), var(--mark)) 0 0.21em / 100% 1.1em no-repeat;
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-io: cubic-bezier(0.65, 0, 0.35, 1);
@@ -202,7 +219,7 @@ p:not(.actions):not(.defn-actions) > a.link::after { content: none; }
   --border-strong: color-mix(in srgb, var(--ink) 38%, transparent);
   --ring: var(--ink);
 }
-.clients, .contact, .foot, .menu {
+.clients, .contact, .foot, .menu, .bar.is-dark {
   --fg: var(--paper);
   --bg: var(--ink);
   --surface: var(--ink-deep);
@@ -215,6 +232,9 @@ p:not(.actions):not(.defn-actions) > a.link::after { content: none; }
 /* Focus clavier : le même anneau partout, à la couleur du texte de son fond */
 :focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
 :focus:not(:focus-visible) { outline: none; }
+/* au clavier, un contrôle rejoint en remontant s'arrête sous la barre (et sous les onglets des métiers), jamais derrière */
+main :is(a, button, input, select) { scroll-margin-block: calc(var(--bar-h) + 16px) 24px; }
+main .trade :is(a, button) { scroll-margin-top: calc(var(--bar-h) + 76px); }
 /* une section ou un titre atteint par un lien d'ancre reçoit le focus sans anneau : ce n'est pas un contrôle */
 :is(main, section, div, h2, h3)[tabindex="-1"]:focus-visible { outline: none; }
 
@@ -366,9 +386,22 @@ p:not(.actions):not(.defn-actions) > a.link::after { content: none; }
   align-items: center;
   gap: clamp(16px, 2.4vw, 40px);
   padding: 0 var(--margin);
-  background: var(--paper);
-  transition: transform var(--t-ui) var(--ease-out);
+  /* la barre prend la couleur du champ qu'elle survole : crème, ou noir au-dessus des clients et du contact (site.js, initBar) */
+  background: var(--bg);
+  color: var(--fg);
+  transition: transform var(--t-ui) var(--ease-out), background-color var(--t-answer) ease, color var(--t-answer) ease;
 }
+/* un filet sépare la barre du texte qui passe dessous, dès que la page a défilé */
+.bar::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: var(--border);
+  opacity: 0;
+  transition: opacity var(--t-ui) ease;
+}
+.bar.is-scrolled::after { opacity: 1; }
 .bar.is-hidden { transform: translateY(-100%); }
 /* au clavier, la barre revient dès qu'un de ses liens prend le focus */
 .bar.is-hidden:focus-within { transform: none; }
@@ -385,12 +418,16 @@ p:not(.actions):not(.defn-actions) > a.link::after { content: none; }
 }
 /* invisibles en haut de page, et hors de la tabulation */
 .bar.is-top .bar-name, .bar.is-top .bar-cta { opacity: 0; visibility: hidden; transform: translateY(-6px); pointer-events: none; }
-@media (min-width: 960px) {
-  .bar-cta { max-width: 220px; overflow: hidden; white-space: nowrap; transition: opacity var(--t-ui) var(--ease-out), max-width var(--t-ui) var(--ease-out), padding var(--t-ui) var(--ease-out), margin var(--t-ui) var(--ease-out), visibility var(--t-ui), background-color var(--t-answer) ease, color var(--t-answer) ease; }
-  .bar.is-top .bar-cta { max-width: 0; padding-left: 0; padding-right: 0; margin-left: calc(-1 * clamp(16px, 2.4vw, 40px)); }
-}
-.bar-cta { transition: opacity var(--t-ui) var(--ease-out), transform var(--t-answer) var(--ease-out), background-color var(--t-answer) ease, color var(--t-answer) ease; }
+.bar-cta { transition: opacity var(--t-ui) var(--ease-out), visibility var(--t-ui), transform var(--t-answer) var(--ease-out), background-color var(--t-answer) ease, color var(--t-answer) ease; }
 .bar-nav { position: relative; display: flex; gap: clamp(20px, 2.2vw, 32px); }
+@media (min-width: 960px) {
+  /* en haut de page, le menu occupe la place du bouton, puis glisse pour la lui rendre : la place reste réservée
+     (rien ne se décale dans la page), seul le menu se déplace, en transform */
+  .bar-cta { width: var(--cta-w); padding: 0; }
+  .bar { --cta-w: 133px; }
+  .bar-nav { transition: transform var(--t-ui) var(--ease-out); }
+  .bar.is-top .bar-nav { transform: translateX(calc(var(--cta-w) + clamp(16px, 2.4vw, 40px))); }
+}
 .bar-nav a {
   font: 560 var(--s-small)/1 var(--font-ui);
   text-decoration: none;
@@ -401,7 +438,7 @@ p:not(.actions):not(.defn-actions) > a.link::after { content: none; }
   position: absolute;
   left: 0; bottom: 6px;
   width: 100px; height: 2px;
-  background: var(--ink);
+  background: currentColor;
   transform-origin: left;
   transform: translateX(var(--x, 0px)) scaleX(var(--w, 0));
   transition: transform var(--t-ui) var(--ease-out);
@@ -425,8 +462,9 @@ p:not(.actions):not(.defn-actions) > a.link::after { content: none; }
   display: flex;
   padding: 3px;
   border-radius: 999px;
-  background: var(--plate);
+  background: var(--surface);
   box-shadow: inset 0 0 0 1px var(--border);
+  transition: background-color var(--t-answer) ease;
 }
 .lang[data-lang=en] { --on: 1; }
 .lang::before {
@@ -435,9 +473,9 @@ p:not(.actions):not(.defn-actions) > a.link::after { content: none; }
   top: 3px; left: 3px;
   width: var(--lw); height: var(--lw);
   border-radius: 50%;
-  background: var(--ink);
+  background: var(--fg);
   transform: translateX(calc(var(--on) * var(--lw)));
-  transition: transform var(--t-ui) cubic-bezier(0.3, 1.35, 0.45, 1);
+  transition: transform var(--t-ui) cubic-bezier(0.3, 1.35, 0.45, 1), background-color var(--t-answer) ease;
 }
 .lang-opt {
   position: relative;
@@ -458,7 +496,7 @@ p:not(.actions):not(.defn-actions) > a.link::after { content: none; }
   /* drapeaux aux couleurs officielles (_layouts/default.html) : pleine opacité, sinon le gris de la pilule les ternit */
   transition: opacity var(--t-answer) ease, transform var(--t-ui) cubic-bezier(0.3, 1.35, 0.45, 1);
 }
-.lang[data-lang=fr] [hreflang=fr] svg, .lang[data-lang=en] [hreflang=en] svg { opacity: 1; box-shadow: 0 0 0 2px var(--paper); }
+.lang[data-lang=fr] [hreflang=fr] svg, .lang[data-lang=en] [hreflang=en] svg { opacity: 1; box-shadow: 0 0 0 2px var(--bg); }
 /* focus clavier : un halo autour de la pilule, le drapeau visé grossit */
 .lang-opt:focus-visible { outline: none; }
 .lang:has(.lang-opt:focus-visible) { outline: 3px solid var(--ring); outline-offset: 3px; }
@@ -562,9 +600,18 @@ main > section { padding: var(--section) var(--margin) 0; }
 .hero-line > span { display: block; animation: rise var(--t-enter) var(--ease-out) both; }
 .hero-line + .hero-line > span { animation-delay: 0.08s; }
 @keyframes rise { from { transform: translateY(104%); } to { transform: none; } }
-.hero-lead { margin-top: var(--lead-gap); }
-.hero-lead mark { background: var(--mark); color: var(--ink); padding: 0 0.12em; margin: 0 -0.12em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+/* l'offre se lit en deuxième, juste après le nom : elle prend le pas Titre, en Literata */
+.hero-lead { margin-top: var(--lead-gap); font-size: var(--s-title); line-height: 1.24; }
+.hero-lead mark { background: var(--hl); color: var(--ink); padding: 0 0.12em; margin: 0 -0.12em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+/* au chargement, le surligneur passe sur le mot une fois le nom monté */
+@media (prefers-reduced-motion: no-preference) {
+  html.js .hero-lead mark { animation: hl-stroke 0.48s 0.62s var(--ease-io) backwards; }
+}
+@keyframes hl-stroke { from { background-size: 0 1.1em; } }
 .hero-body { max-width: 46ch; margin: 16px 0 0; }
+.link-down { display: inline-flex; align-items: center; gap: 8px; }
+.link-down svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: square; transition: transform var(--t-ui) var(--ease-out); }
+@media (hover: hover) { .link-down:hover svg { transform: translateY(3px); } }
 .hero-stage { margin: 28px calc(-1 * var(--margin)) 0; }
 .hero-stage .stage-box { height: min(45svh, 118vw); }
 @media (max-width: 959px) {
@@ -581,9 +628,8 @@ main > section { padding: var(--section) var(--margin) 0; }
   .hero-body { grid-area: body; margin-top: 28px; }
   /* le texte ne touche pas le champ noir des clients : l'écart d'une section */
   .hero { padding-bottom: var(--section) !important; }
-}
-@media (max-width: 599px) {
-  .hero-name { font-size: 24vw; flex-wrap: nowrap; }
+  /* le nom sur une ligne, d'une marge à l'autre ; en paysage, sa hauteur s'arrête au tiers de l'écran */
+  .hero-name { font-size: min(24vw, 34svh); flex-wrap: nowrap; }
 }
 .stage-caption {
   padding: 14px var(--margin) 0;
@@ -592,8 +638,10 @@ main > section { padding: var(--section) var(--margin) 0; }
   color: var(--ink-soft);
   text-wrap: pretty;
 }
+/* téléphone et tablette : deux lignes réservées, le titre lu dans le portrait ne pousse pas le texte dessous */
+@media (max-width: 959px) { .hero-stage .stage-caption { min-height: 72px; } }
 .stage-current { display: block; }
-.stage-title { font: 500 var(--s-body)/1.5 var(--font-text); color: var(--ink); text-decoration: none; background: var(--mark); padding: 0 0.12em; margin: 0 -0.12em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.stage-title { font: 500 var(--s-body)/1.5 var(--font-text); color: var(--ink); text-decoration: none; background: var(--hl); padding: 0 0.12em; margin: 0 0.35em 0 -0.12em; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .stage-meta { white-space: nowrap; }
 .only-touch { display: none; }
 html:not(.js) .only-hover, html:not(.js) .only-touch { display: none; }
@@ -613,9 +661,10 @@ html:not(.js) .only-hover, html:not(.js) .only-touch { display: none; }
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding: 40px 0 72px;
+    padding: 32px 0 clamp(32px, 7svh, 72px);
   }
-  .hero-name { flex-direction: column; font-size: clamp(10.5rem, 13vw, 13rem); }
+  /* le nom prend la hauteur libre de la colonne ; sur un écran bas, il cède la place à l'accroche et au bouton */
+  .hero-name { flex-direction: column; font-size: clamp(9rem, min(17vw, 24svh), 17rem); }
   .hero-stage {
     grid-column: 7 / 13;
     /* le portrait part de la colonne 7, comme partout, et va jusqu'au bord */
@@ -631,11 +680,36 @@ html:not(.js) .only-hover, html:not(.js) .only-touch { display: none; }
   .hero-stage .stage-caption { flex: 0 0 auto; height: 6.6em; overflow: hidden; }
 }
 
+/* Jointure entre un champ crème et un champ noir : les lignes du site s'affinent d'un champ à l'autre, au lieu d'une coupe
+   nette. Bandes à bords francs (pas un fondu), dans la marge intérieure du champ noir. */
+.clients, .contact { position: relative; }
+.clients::before, .clients::after, .contact::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--jl) * 7);
+  background: linear-gradient(to bottom,
+    var(--paper) calc(var(--jl) * 0.875), transparent 0, transparent var(--jl),
+    var(--paper) 0, var(--paper) calc(var(--jl) * 1.75), transparent 0, transparent calc(var(--jl) * 2),
+    var(--paper) 0, var(--paper) calc(var(--jl) * 2.625), transparent 0, transparent calc(var(--jl) * 3),
+    var(--paper) 0, var(--paper) calc(var(--jl) * 3.5), transparent 0, transparent calc(var(--jl) * 4),
+    var(--paper) 0, var(--paper) calc(var(--jl) * 4.375), transparent 0, transparent calc(var(--jl) * 5),
+    var(--paper) 0, var(--paper) calc(var(--jl) * 5.25), transparent 0, transparent calc(var(--jl) * 6),
+    var(--paper) 0, var(--paper) calc(var(--jl) * 6.125), transparent 0);
+  pointer-events: none;
+}
+.clients::after { inset: auto 0 0; transform: scaleY(-1); }
+:root { --jl: 8px; } /* pas des sept lignes de la jointure */
+/* la jointure prend sa place en plus de la marge : le titre garde à peu près l'écart d'une section */
+.clients, .contact { padding-top: calc(var(--section) + var(--jl) * 4); }
+
 /* Ils me font confiance */
-.clients { overflow-x: clip; background: var(--ink); color: var(--paper); padding-bottom: var(--section) !important; }
+.clients { overflow-x: clip; background: var(--ink); color: var(--paper); padding-bottom: calc(var(--section) + var(--jl) * 4); }
 .clients .brand-count { color: var(--pale); }
 .clients-head { --ct: var(--s-display); }
 .clients-title { display: flex; flex-direction: column; font-size: var(--ct); }
+/* en anglais, le y de « They » descend jusqu'au t de « trust » */
+.clients-title:lang(en) { line-height: 1; }
 @media (min-width: 1200px) {
   /* l'accroche occupe la colonne laissée libre à droite du titre en escalier (environ 4,9 fois sa taille) */
   .clients-head { position: relative; }
@@ -673,14 +747,18 @@ html:not(.js) .only-hover, html:not(.js) .only-touch { display: none; }
 @media (max-width: 599px) {
   /* téléphone : une ligne par client, la marque à gauche, le texte à droite */
   .brands-row { --k: 54px; --hmax: 40px; --box: 44px; }
-  .brands-row--now { --k: 60px; --hmax: 44px; --box: 48px; }
-  .brands-list, .brands-row--now .brands-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px var(--gutter); }
-  .brands-row--now .brands-list > li:last-child { grid-column: 1 / -1; }
+  .brands-row--now { --k: 74px; --hmax: 52px; --box: 54px; }
+  .brands-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px var(--gutter); }
+  /* les clients du moment, chacun sur toute la largeur, séparés d'un filet : leur travail se lit en trois lignes, pas en huit */
+  .brands-row--now .brands-list { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .brands-row--now .brand { padding: 20px 0 22px; border-top: 1px solid var(--border); }
+  .brands-row--now .brand-work { max-width: none; }
   .brand-link { height: calc(var(--box) + 12px); }
   .brand-text { margin-top: 8px; }
   .brand-work { font-size: var(--s-small); line-height: 1.45; }
-  /* clients passés : le logo et une seule ligne (le nombre de contenus, sinon le travail) */
-  .brands-row:not(.brands-row--now) .brand-name,
+  /* le logo suffit, son nom ne se répète pas dessous (le lecteur d'écran le lit dans le lien) ;
+     clients passés : le logo et une seule ligne (le nombre de contenus, sinon le travail) */
+  .brand-name,
   .brands-row:not(.brands-row--now) .brand-work:has(+ .brand-count) { display: none; }
   .brands-row:not(.brands-row--now) .brand-text { margin-top: 12px; }
   .brands-row:not(.brands-row--now) .brands-list { row-gap: 24px; }
@@ -745,14 +823,15 @@ a.brand-link:focus-visible { color: var(--ink); }
 .brand-count { margin: 6px 0 0; font: 560 var(--s-small)/1.45 var(--font-ui); color: var(--ink-soft); }
 @media (min-width: 960px) {
   .brands-row { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); }
-  .brands-period { grid-column: 1 / 3; }
+  /* la période se lit sur la ligne des logos : centrée sur la hauteur de leur boîte */
+  .brands-period { grid-column: 1 / 3; padding-top: calc((var(--box) - 1.3em) / 2); }
   .brands-list { grid-column: 3 / 13; }
 }
 
 /* Contenus publiés : quatre contenus à la une, puis l'index entier, avec recherche et filtres (site.js, initWorks) */
 .works { margin-top: var(--block-gap); }
 .works-head { display: grid; gap: 16px; }
-.works-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 0.3em; margin: 0; }
+.works-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 clamp(12px, 1.2vw, 20px); margin: 0; }
 .works-num { font-family: var(--font-display); font-weight: 860; font-stretch: 75%; font-size: var(--s-display); line-height: 0.86; letter-spacing: -0.02em; }
 .works-label { font: 760 var(--s-title)/1.06 var(--font-ui); letter-spacing: -0.015em; }
 .works-intro { max-width: 52ch; margin: 0; }
@@ -873,6 +952,8 @@ a.brand-link:focus-visible { color: var(--ink); }
   transition: transform var(--t-ui) var(--ease-out);
 }
 .wi-title { grid-area: title; font: 600 var(--s-body)/1.35 var(--font-ui); text-wrap: pretty; }
+/* les mots cherchés, passés au surligneur dans les titres trouvés */
+.wi-title mark { background: var(--hl-ui); color: var(--ink); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .wi-meta { grid-area: meta; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font: 520 var(--s-small)/1.3 var(--font-ui); color: var(--muted-fg); }
 .wi-go { grid-area: go; }
 .wi-k { display: inline-flex; align-items: center; gap: 8px; }
@@ -913,7 +994,7 @@ html.js .trade-solo { display: block; height: min(108vw, 520px); margin: 4px 0 2
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-  font: 760 var(--s-lead)/1.15 var(--font-ui);
+  font: 760 clamp(1.125rem, 1.7vw, var(--s-lead))/1.15 var(--font-ui);
   letter-spacing: -0.015em;
   text-decoration: none;
   color: var(--ink-soft);
@@ -971,6 +1052,7 @@ html.js .trade-solo { display: block; height: min(108vw, 520px); margin: 4px 0 2
   .trades-tabs a:first-child { margin-left: -5px; }
   /* petit téléphone : les trois onglets tiennent dans l'écran à 15 px, avec moins de marge intérieure */
   @media (max-width: 379px) { .trades-tabs a { padding: 0 3px; } .trades-tabs a:first-child { margin-left: -3px; } }
+  @media (max-width: 349px) { .trades-tabs a { font-size: 13px; padding: 0 2px; } .trades-tabs a:first-child { margin-left: -2px; } }
   /* le dernier métier enchaîne sur « Projets » avec le seul écart de section */
   .trade:last-child { padding-bottom: 0; }
 }
@@ -978,13 +1060,16 @@ html.js .trade-solo { display: block; height: min(108vw, 520px); margin: 4px 0 2
 .trade { padding-bottom: var(--block-gap); }
 .trade > :last-child { margin-bottom: 0; }
 .trade > p { max-width: 60ch; }
+/* la première phrase de chaque métier se lit seule, au pas Accroche ; le détail suit au pas Texte */
+.trade > .lead { max-width: 44ch; margin-bottom: 20px; text-wrap: pretty; }
 .trade .title { margin-bottom: 20px; }
 @media (min-width: 960px) {
   .trades { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: var(--head-gap); align-items: start; }
   .trades-head { grid-column: 1 / 13; display: grid; grid-template-columns: subgrid; align-items: end; }
   .trades-head h2 { grid-column: 1 / -1; }
-  .trades-stage { display: block; grid-column: 1 / 7; grid-row: 2; align-self: stretch; }
-  .trades-stage-in { position: sticky; top: calc(var(--bar-h) + 20px); display: grid; gap: 18px; }
+  .trades-stage { display: block; grid-column: 1 / 7; grid-row: 2; align-self: stretch; margin-right: var(--stage-gap); }
+  /* remonté de 5 px : les onglets se lisent sur la ligne du titre du premier métier */
+  .trades-stage-in { position: sticky; top: calc(var(--bar-h) + 20px); display: grid; gap: 18px; margin-top: -5px; }
   .trades-stage .trade-canvas { height: min(calc(100svh - var(--bar-h) - 130px), 700px); }
   .trades-list { grid-column: 7 / 13; grid-row: 2; }
   html.js .trade-solo { display: none; }
@@ -1005,16 +1090,20 @@ html.js .trade-solo { display: block; height: min(108vw, 520px); margin: 4px 0 2
   font-variant-numeric: tabular-nums;
 }
 .figures dd { margin: 0; font: 600 var(--s-small)/1.35 var(--font-ui); max-width: 14ch; text-wrap: balance; }
-.courses-intro { margin: 0 0 8px; font: 600 var(--s-small)/1.4 var(--font-ui); }
+.courses-intro { margin: 0 0 12px; font: 600 var(--s-small)/1.4 var(--font-ui); }
 .courses { list-style: none; margin: 0; padding: 0; }
 .courses a {
   display: grid;
-  grid-template-columns: clamp(80px, 7vw, 112px) 5.6em minmax(0, 1fr);
+  grid-template-columns: clamp(80px, 7vw, 112px) 4.4rem minmax(0, 1fr) 20px;
   gap: 0 18px;
   align-items: center;
-  padding: 8px 0;
+  padding: 10px 0;
   text-decoration: none;
 }
+/* les mêmes lignes que l'index des contenus : un filet, la flèche au bout */
+.courses .wi-go { grid-area: auto; }
+@media (min-width: 600px) { .courses li { border-top: 1px solid var(--border); } .courses li:last-child { border-bottom: 1px solid var(--border); } }
+@media (hover: hover) { .courses a:hover .wi-go { transform: translate(2px, -2px); } }
 .courses img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: var(--plate); }
 @media (max-width: 599px) {
   /* téléphone : les six formations défilent de côté, en cartes, au lieu d'une longue liste */
@@ -1033,11 +1122,12 @@ html.js .trade-solo { display: block; height: min(108vw, 520px); margin: 4px 0 2
   .courses a { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 0; height: 100%; text-align: left; }
   .courses img { margin-bottom: 6px; }
   .courses .course-title { font-size: var(--s-small); line-height: 1.4; }
+  .courses .wi-go { display: none; }
 }
 .course-code { justify-self: start; }
 .course-title { text-wrap: balance; }
-.course-title > span { padding: 0 0.12em; margin: 0 -0.12em; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background-color var(--t-answer); }
-@media (hover: hover) { .courses a:hover .course-title > span { background: var(--mark); } }
+.course-title > span { padding: 0 0.12em; margin: 0 -0.12em; -webkit-box-decoration-break: clone; box-decoration-break: clone; background: var(--hl); background-size: 0 1.1em; transition: background-size var(--t-ui) var(--ease-out); }
+@media (hover: hover) { .courses a:hover .course-title > span { background-size: 100% 1.1em; } }
 .plate { margin: 32px 0 0; padding: clamp(20px, 2.4vw, 32px); background: var(--surface); border: 1px solid var(--border); }
 .plate picture { display: block; }
 .plate img { display: block; width: 100%; height: auto; }
@@ -1106,7 +1196,7 @@ html.js .dict-stage.is-live .dict-letter { display: none; }
   letter-spacing: 0;
 }
 .defn-term mark {
-  background: var(--mark);
+  background: var(--hl-ui);
   color: var(--ink);
   padding: 0 0.12em;
   margin: 0 -0.12em;
@@ -1133,7 +1223,7 @@ html.js .defn:not(.is-drawn) .defn-text, html.js .defn:not(.is-drawn) .defn-term
 .dict-text .note { margin-top: 24px; }
 @media (min-width: 960px) {
   .dict { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: center; }
-  .dict-stage { grid-column: 1 / 7; margin: 0 0 0 calc(-1 * var(--margin)); }
+  .dict-stage { grid-column: 1 / 7; margin: 0 var(--stage-gap) 0 calc(-1 * var(--margin)); }
   .dict-stage .stage-box { height: min(68svh, 700px); }
   .dict-letter { font-size: min(56svh, 34vw); }
   .dict-text { grid-column: 7 / 13; }
@@ -1154,12 +1244,14 @@ html.js .defn:not(.is-drawn) .defn-text, html.js .defn:not(.is-drawn) .defn-term
 
 /* Contact */
 .contact { margin-top: var(--section); padding-bottom: var(--section) !important; background: var(--ink); color: var(--paper); }
+/* deux lignes dont la première a des jambages (j, g) et la seconde des hampes (l, b) : à 0,88 elles se touchent */
+.contact-title, .lost .display { line-height: 1.01; }
 .contact-lead { margin-top: var(--lead-gap); max-width: 38ch; }
 .contact-mail { margin: clamp(40px, 6vw, 88px) 0 0; }
 /* écran d'ordinateur bas (800 px) : le titre, l'adresse et le bouton tiennent ensemble */
 @media (min-width: 960px) and (max-height: 800px) {
-  .contact { padding-top: 80px !important; padding-bottom: 80px !important; }
-  .contact-mail { margin-top: 48px; }
+  .contact { --jl: 6px; padding-top: 88px; padding-bottom: 80px !important; }
+  .contact-mail { margin-top: 40px; }
 }
 .contact-mail a {
   position: relative;
@@ -1217,7 +1309,7 @@ html.js .defn:not(.is-drawn) .defn-text, html.js .defn:not(.is-drawn) .defn-term
 /* Téléphone : les respirations de l'ordinateur, à l'échelle d'un écran étroit. Les marges des sections, des métiers
    et de la réglette s'additionnaient en blancs de 150 à 200 px entre deux blocs. */
 @media (max-width: 599px) {
-  :root { --section: 64px; --block-gap: 48px; }
+  :root { --section: 64px; --block-gap: 48px; --jl: 6px; }
 }
 
 /* Pied de page : la clé minisign entière, les projets, la mention légale */
@@ -1287,9 +1379,24 @@ html.js .defn:not(.is-drawn) .defn-text, html.js .defn:not(.is-drawn) .defn-term
   .foot-legal { grid-area: legal; }
 }
 
-/* Page introuvable */
-.lost { min-height: 70svh; display: flex; flex-direction: column; justify-content: center; padding-top: calc(var(--bar-h) + 48px) !important; padding-bottom: var(--section) !important; }
+/* Page introuvable : « 404 » dessiné en lignes, au-dessus du texte au téléphone, à sa droite sur ordinateur */
+.lost { display: grid; align-content: center; gap: 28px; padding-top: calc(var(--bar-h) + 12px) !important; padding-bottom: var(--section) !important; }
 .lost .lead { margin-top: var(--lead-gap); }
+.lost-stage { margin: 0 calc(-1 * var(--margin)); }
+.lost-stage .stage-box { height: min(52vw, 34svh); }
+/* sans le dessin (script ou WebGL absent), le chiffre s'écrit en texte plein, à la même place */
+.lost-code {
+  position: absolute; inset: 0; display: grid; place-items: center; margin: 0;
+  font-family: var(--font-display); font-weight: 860; font-stretch: 75%; font-size: min(40vw, 30svh); line-height: 1; letter-spacing: -0.02em;
+}
+html.js .lost-stage.is-live .lost-code { display: none; }
+@media (min-width: 960px) {
+  .lost { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-content: stretch; padding-top: var(--bar-h) !important; padding-bottom: 0 !important; }
+  .lost-text { grid-column: 1 / 7; grid-row: 1; align-self: center; padding: 48px 0; }
+  .lost-stage { grid-column: 7 / 13; grid-row: 1; margin: 0 calc(-1 * var(--margin)) 0 0; min-height: 440px; }
+  .lost-stage .stage-box { height: 100%; }
+  .lost-code { font-size: min(20vw, 40svh); }
+}
 /* la page courte remplit l'écran : pas de bande claire sous le pied de page */
 body:has(.lost) { min-height: 100svh; display: flex; flex-direction: column; }
 body:has(.lost) main { flex: 1 0 auto; display: flex; flex-direction: column; }
@@ -1327,11 +1434,18 @@ html.js [data-reveal="wipe"].is-in > * { clip-path: inset(0); }
 html.js [data-reveal]:focus-within { opacity: 1; transform: none; }
 html.js [data-reveal="wipe"]:focus-within > * { clip-path: inset(0); }
 
+/* ---------- Changement de langue : les deux pages se fondent l'une dans l'autre ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+
 /* ---------- Mouvement réduit ---------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; }
   .hero-line > span, .menu-nav a, .menu[open] { animation: none; }
   .bar.is-top .bar-name, .bar.is-top .bar-cta { opacity: 1; visibility: visible; transform: none; pointer-events: auto; }
+  /* le bouton est déjà là : le menu garde sa place, sans glisser dessous */
+  .bar.is-top .bar-nav { transform: none; }
   html.js [data-reveal] { transform: none; transition: opacity 0.2s ease; }
   html.js [data-reveal="wipe"] > * { clip-path: none; transition: none; }
   .slide { transform: none !important; }
@@ -1339,6 +1453,6 @@ html.js [data-reveal="wipe"]:focus-within > * { clip-path: inset(0); }
   .link:hover::after { animation: none; }
   .btn, .brand-link::before, .contact-mail a::before { transition-duration: 0.01ms; }
   /* ce qui glisse, se remplit ou se décale change d'état sans trajet : barre, onglets, cartes, lignes de l'index */
-  .skip, .toggle, .bar, .bar-name, .bar-cta, .bar-mark, .trades-tabs, .trades-index a::before,
+  .link-down svg, .course-title > span, .bar-nav, .skip, .toggle, .bar, .bar-name, .bar-cta, .bar-mark, .trades-tabs, .trades-index a::before,
   .wb-card, .wb-card::before, .wb-go svg, .wi-go, .wi-link, .wi-link::before { transition-duration: 0.01ms; }
 }

@@ -39,8 +39,9 @@ function kick() {
   requestAnimationFrame(frame);
 }
 function frame(now) {
-  // le premier « now » d'un rafraîchissement peut précéder l'instant du kick : jamais de pas négatif
-  const dt = Math.max(0, Math.min(0.05, (now - last) / 1000 || 0.016));
+  // le premier « now » d'un rafraîchissement peut précéder l'instant du kick : jamais de pas négatif ;
+  // sur une machine lente, l'animation saute des images au lieu de ralentir (les ressorts découpent eux-mêmes un pas long)
+  const dt = Math.max(0, Math.min(0.25, (now - last) / 1000 || 0.016));
   last = now;
   if (lenis) lenis.raf(now);
   scroll.vy = scroll.vy * 0.85 + (scroll.y - scroll.lastY) * 0.15;
@@ -98,16 +99,36 @@ document.addEventListener('click', (e) => {
   history.pushState(null, '', url.hash);
 });
 
-/* ---------- Barre : se cache en descendant, trait de la section en cours ---------- */
+/* Rangées à glisser (téléphone, ou page très agrandie) : au clavier, la carte atteinte vient se caler au bord.
+   Sans cela, l'aimantation ramène la rangée en arrière et le focus reste sur une carte à moitié sortie. */
+document.addEventListener('focusin', (e) => {
+  const card = e.target.closest('.wb-rest .wb, .courses li');
+  const row = card?.parentElement;
+  if (!row || row.scrollWidth <= row.clientWidth + 1 || !e.target.matches(':focus-visible')) return;
+  row.scrollTo({ left: card.offsetLeft - row.firstElementChild.offsetLeft, behavior: reduce ? 'auto' : 'smooth' });
+});
+
+/* ---------- Barre : se cache en descendant, prend la couleur du champ survolé, trait de la section en cours ---------- */
 function initBar() {
   const bar = $('[data-bar]');
   if (!bar) return;
   let lastY = scroll.y;
   const heroName = $('.hero-name');
+  const darkFields = $$('.clients, .contact, .foot');
+  const theme = $('meta[name="theme-color"]');
+  const color = (n) => getComputedStyle(html).getPropertyValue(n).trim();
+  let field = '';
   frames.add(() => {
     const y = scroll.y;
     if (heroName) bar.classList.toggle('is-top', heroName.getBoundingClientRect().bottom > barHeight());
+    bar.classList.toggle('is-scrolled', y > 8);
     const menuOpen = $('#menu')?.open;
+    const h = barHeight();
+    const dark = darkFields.some((el) => { const r = el.getBoundingClientRect(); return r.top <= 0 && r.bottom > h * 0.6; });
+    bar.classList.toggle('is-dark', dark);
+    // la barre du navigateur (téléphone) suit la même couleur, et celle du menu quand il est ouvert
+    const now = dark || menuOpen ? '--ink' : '--paper';
+    if (now !== field && theme) { field = now; theme.content = color(now); }
     if (!menuOpen) {
       if (y > 240 && y > lastY + 4) bar.classList.add('is-hidden');
       else if (y < lastY - 4 || y < 120) bar.classList.remove('is-hidden');
@@ -178,10 +199,10 @@ function initMenu() {
   const menu = $('#menu');
   const open = $('[data-menu-open]');
   if (!menu || !open || typeof menu.showModal !== 'function') return;
-  open.addEventListener('click', () => { menu.returnValue = ''; menu.showModal(); open.setAttribute('aria-expanded', 'true'); });
+  open.addEventListener('click', () => { menu.returnValue = ''; menu.showModal(); open.setAttribute('aria-expanded', 'true'); kick(); });
   $('[data-menu-close]', menu)?.addEventListener('click', () => menu.close());
   // fermé par un lien du menu, le focus est déjà parti vers la section visée : il ne revient pas sur le bouton
-  menu.addEventListener('close', () => { open.setAttribute('aria-expanded', 'false'); if (menu.returnValue !== 'jump') open.focus(); });
+  menu.addEventListener('close', () => { open.setAttribute('aria-expanded', 'false'); if (menu.returnValue !== 'jump') open.focus(); kick(); });
   open.setAttribute('aria-expanded', 'false');
 }
 
@@ -189,13 +210,21 @@ function initMenu() {
 function initReveal() {
   const els = $$('[data-reveal]');
   if (!('IntersectionObserver' in window)) { els.forEach((e) => e.classList.add('is-in')); return; }
+  // un store ne s'ouvre pas sur un cadre vide : il attend l'image, 2,5 s au plus
+  const show = (el) => {
+    const img = el.dataset.reveal === 'wipe' ? $('img', el) : null;
+    const open = () => el.classList.add('is-in');
+    if (!img) { open(); return; }
+    img.loading = 'eager';
+    Promise.race([img.decode(), new Promise((done) => setTimeout(done, 2500))]).then(open, open);
+  };
   const io = new IntersectionObserver((entries) => {
     for (const en of entries) {
       if (!en.isIntersecting) continue;
       // une rangée qui défile de côté entre d'un bloc : ses cartes hors de l'écran n'attendent pas d'y être glissées
       const row = en.target.parentElement;
       const side = row && row.scrollWidth > row.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(row).overflowX);
-      for (const el of side ? $$(':scope > [data-reveal]', row) : [en.target]) { el.classList.add('is-in'); io.unobserve(el); }
+      for (const el of side ? $$(':scope > [data-reveal]', row) : [en.target]) { show(el); io.unobserve(el); }
     }
   }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
   els.forEach((e) => io.observe(e));
@@ -274,7 +303,27 @@ function initSlides() {
 // La liste entière est écrite dans la page ; le script ajoute la recherche, les filtres et la pagination.
 const KINDS = T.kinds;
 let works = null;
-const fold = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+// la recherche ignore accents, ligatures, casse et forme de l'apostrophe : « nœud » trouve « noeud »,
+// l'apostrophe courbe d'un téléphone trouve la droite, « plan b » trouve « Plan ₿ »
+const fold = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  .replace(/œ/g, 'oe').replace(/æ/g, 'ae').replace(/₿/g, 'b').replace(/[\u2018\u2019]/g, "'").replace(/[\u00a0\u202f]/g, ' ');
+// un titre et ses mots trouvés, chacun dans un <mark> ; les positions se lisent dans le texte replié puis reviennent au titre
+function markWords(el, title, words) {
+  let f = '';
+  const at = [];
+  for (let i = 0; i < title.length; i++) for (const ch of fold(title[i])) { f += ch; at.push(i); }
+  const on = new Array(title.length).fill(false);
+  for (const w of words) for (let i = f.indexOf(w); i >= 0; i = f.indexOf(w, i + 1)) for (let k = at[i]; k <= at[i + w.length - 1]; k++) on[k] = true;
+  const out = [];
+  for (let i = 0; i < title.length;) {
+    let j = i;
+    while (j < title.length && on[j] === on[i]) j++;
+    const part = title.slice(i, j);
+    if (on[i]) { const m = document.createElement('mark'); m.textContent = part; out.push(m); } else out.push(part);
+    i = j;
+  }
+  el.replaceChildren(...out);
+}
 function initWorks() {
   const root = $('[data-works]');
   if (!root) return;
@@ -282,11 +331,12 @@ function initWorks() {
   const groups = sel ? $$('option', sel).slice(1).map((o) => o.textContent.replace(/\s*\(\d+\)\s*$/, '').trim()) : [];
   const items = $$('.wi', root).map((li) => {
     const a = li.firstElementChild;
-    const t = $('.wi-title', a).textContent.trim();
+    const el = $('.wi-title', a);
+    const t = el.textContent.trim();
     const g = Number(li.dataset.g);
-    return { t, u: a.href, k: li.dataset.k, g, f: fold(t + ' ' + (groups[g] || '')), li };
+    return { t, u: a.href, k: li.dataset.k, g, f: fold(t + ' ' + (groups[g] || '')), li, el, other: el.lang !== '', marked: false };
   });
-  // le portrait en lignes (s'il est réactivé) lit les titres ici
+  // le portrait en lignes lit les titres ici
   works = { items, groups };
   const tools = $('[data-works-tools]', root);
   if (!items.length || !tools) return;
@@ -307,6 +357,8 @@ function initWorks() {
     for (const it of items) {
       const on = visible.has(it);
       it.li.hidden = !on;
+      if (on && words.length) { markWords(it.el, it.t, words); it.marked = true; }
+      else if (it.marked) { it.el.textContent = it.t; it.marked = false; }
       if (on && animate && !reduce) {
         // chaque ligne entre l'une après l'autre, les douze premières seulement
         it.li.style.setProperty('--i', String(Math.min(i++, 12)));
@@ -566,17 +618,18 @@ async function initStages() {
       });
       st.kind = 'letter';
       letterStage = st;
-    } else if (kind === 'name') {
+    } else if (kind === 'code') {
+      // page introuvable : « 404 » en lignes, chaque chiffre réagit seul au curseur ou au doigt
+      const txt = $('[data-stage-text]', el).textContent.trim();
       st = new LineStage(el, {
         figure: (w, h, s) => {
-          const lines = w < 600 ? ['Loïc', 'Morel'] : ['Loïc Morel'];
-          const r = textCanvas(lines, w, h, { fill: 0.94, heightFill: w < 600 ? 0.86 : 0.8 });
-          s.letters = r.letters; s.ampRows = lines.length;
+          const r = textCanvas([txt], w, h, { fill: 0.8, heightFill: 0.72 });
+          s.letters = r.letters;
           return { canvas: r.canvas };
         },
-        letters: true, ink: mod.cssColor('--paper'), paper: mod.cssColor('--ink'), pitch: [6, 3.5], thick: [0.1, 0.84], lensR: [0, 0], mag: 1, drawn: reduce, drawK: 40, drawC: 12.6,
+        letters: true, pitch: [7, 5], thick: [0.1, 0.82], lensR: [0, 0], mag: 1, drawn: reduce, drawK: 10, drawC: 6.3,
       });
-      st.kind = 'name';
+      st.kind = 'code';
     }
     if (st) { st.near = false; stages.push(st); bindStage(st, spring); }
   }
@@ -590,7 +643,7 @@ async function initStages() {
       st.near = en.isIntersecting;
       if (st.near && !st.gl && !st.failed) {
         if (!st.init()) { st.failed = true; staticStage(st.el); continue; }
-        if (st.kind !== 'name' && !reduce) st.drawTarget = 1;
+        st.drawTarget = 1;
         kick();
       }
     }
@@ -613,23 +666,22 @@ async function initStages() {
         if (Math.abs(f - st.flat) > 0.001) { st.flat = f; st.dirty = true; }
         const wv = reduce ? 0 : clamp(Math.abs(scroll.vy) * 0.03, 0, 1);
         st.wave += (wv - st.wave) * 0.12;
-      } else if (st.kind === 'name') {
-        st.drawTarget = reduce ? 1 : clamp((vh - r.top) / (r.height * 1.15));
-        // à la première arrivée, une vague passe sur les lettres, une par une
-        if (!st.swept && !reduce && st.letters && st.draw.v > 0.97 && visible) {
+        // le portrait tracé, la loupe passe d'elle-même sur deux titres, une seule fois et seulement en haut de page
+        if (st.tour && st.draw.v > 0.94 && visible) { const go = st.tour; st.tour = null; if (f < 0.05) go(); }
+      } else if (st.letters) {
+        // une fois tracés, une vague passe sur les caractères, un par un
+        if (!st.swept && !reduce && st.draw.v > 0.97 && visible) {
           st.swept = true;
           st.letters.forEach((L, i) => {
-            setTimeout(() => { L.target = 1; kick(); }, 120 + i * 90);
-            setTimeout(() => { if (!L.hover) { L.target = 0; kick(); } }, 120 + i * 90 + 260);
+            setTimeout(() => { L.target = 1; kick(); }, 120 + i * 140);
+            setTimeout(() => { if (!L.hover) { L.target = 0; kick(); } }, 120 + i * 140 + 320);
           });
         }
-        if (st.letters) {
-          let mv = false;
-          for (const L of st.letters) mv = spring(L.s, L.target, dt, 210, 11) || mv;
-          if (mv || st.ampMoving) st.writeAmp(st.letters);
-          st.ampMoving = mv;
-          if (mv) any = true;
-        }
+        let mv = false;
+        for (const L of st.letters) mv = spring(L.s, L.target, dt, 210, 11) || mv;
+        if (mv || st.ampMoving) st.writeAmp(st.letters);
+        st.ampMoving = mv;
+        if (mv) any = true;
       }
       const moving = st.step(dt, now);
       if (visible && (moving || st.dirty)) st.render(now);
@@ -638,6 +690,31 @@ async function initStages() {
     return any;
   });
   kick();
+}
+
+// Où poser la loupe toute seule : près de chaque repère, un titre entier sur sa ligne, qui tient dans la loupe,
+// dans la langue de la page si possible, et jamais deux fois le même client. Un article ou une formation passe devant
+// un tutoriel, souvent titré du seul nom d'un logiciel.
+const TOUR_KIND = { article: 0, formation: 0, documentation: 40, tutoriel: 90 };
+function tourStops(st) {
+  const room = (st.small ? st.o.lensR[1] : st.o.lensR[0]) * st.o.lensShape[0] * 2 / st.o.mag - 8;
+  const used = new Set(), stops = [];
+  // les cheveux, puis la barbe : la loupe ne cache pas le regard
+  for (const [fx, fy] of [[0.5, 0.2], [0.5, 0.78]]) {
+    const x = st.w * fx, row = Math.round((st.h * fy) / st.pitch);
+    let best = null;
+    for (let r = row - 9; r <= row + 9; r++) {
+      for (const g of st.rowSegs[r] || []) {
+        const it = st.items[g.ti], len = g.x1 - g.x0, mid = (g.x0 + g.x1) / 2;
+        if (!it || used.has(it.g) || len > room || len < room * 0.4) continue;
+        const cut = [...(st.rowSegs[r - 1] || []), ...(st.rowSegs[r + 1] || [])].some((o) => o.ti === g.ti);
+        const cost = Math.abs(mid - x) + Math.abs(r - row) * 5 + (cut ? 400 : 0) + (it.other ? 200 : 0) + (TOUR_KIND[it.k] ?? 120);
+        if (!best || cost < best.cost) best = { cost, g: it.g, x: mid, y: (r + 0.5) * st.pitch };
+      }
+    }
+    if (best) { used.add(best.g); stops.push(best); }
+  }
+  return stops;
 }
 
 // Souris et doigt sur un panneau.
@@ -705,7 +782,7 @@ function bindStage(st, spring) {
   box.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { leave(); if (reader) reader.clear(); } });
   box.addEventListener('pointerdown', (e) => {
     const p = pos(e);
-    if (e.pointerType === 'mouse') { show(p); if (!reduce && st.kind !== 'name') st.tap(p.x, p.y); return; }
+    if (e.pointerType === 'mouse') { show(p); if (!reduce && !st.letters) st.tap(p.x, p.y); return; }
     touch = { x: p.x, y: p.y, t: performance.now(), scrub: false };
   });
   // au clic de souris, on ouvre le titre surligné
@@ -720,7 +797,7 @@ function bindStage(st, spring) {
     if (touch && !touch.scrub && performance.now() - touch.t < 600 && Math.hypot(p.x - touch.x, p.y - touch.y) < 12) {
       st.mx.v = p.x; st.my.v = p.y;
       show(p);
-      if (!reduce && st.kind !== 'name') st.tap(p.x, p.y);
+      if (!reduce && !st.letters) st.tap(p.x, p.y);
     }
     touch = null;
     clearTimeout(release);
@@ -728,6 +805,39 @@ function bindStage(st, spring) {
   };
   box.addEventListener('pointerup', up);
   box.addEventListener('pointercancel', () => { touch = null; leave(); });
+
+  // Le portrait montre lui-même qu'il se lit : la loupe s'arrête sur deux titres (moins de 4 s en tout), puis s'efface.
+  // Tout geste sur le portrait, un défilement ou une touche l'interrompt ; rien sous « mouvement réduit ».
+  if (!reader || reduce) return;
+  const cap = st.el.querySelector('.stage-caption');
+  const timers = [];
+  let state = 'wait'; // wait, on, done
+  const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+  const stop = (e) => {
+    if (state === 'done' || (e && e.type === 'scroll' && window.scrollY < 60)) return;
+    const was = state;
+    state = 'done'; st.tour = null;
+    timers.forEach(clearTimeout);
+    ['pointerenter', 'pointerdown'].forEach((t) => box.removeEventListener(t, stop, true));
+    ['scroll', 'keydown'].forEach((t) => window.removeEventListener(t, stop));
+    // la souris qui arrive garde la loupe ; sinon elle se referme
+    if (was === 'on' && !(e && e.type.startsWith('pointer'))) { leave(); reader.clear(); }
+    setTimeout(() => cap?.setAttribute('aria-live', 'polite'), 300);
+  };
+  ['pointerenter', 'pointerdown'].forEach((t) => box.addEventListener(t, stop, true));
+  ['scroll', 'keydown'].forEach((t) => window.addEventListener(t, stop, { passive: true }));
+  st.tour = () => {
+    const stops = state === 'wait' ? tourStops(st) : [];
+    if (!stops.length) { stop(); return; }
+    state = 'on';
+    // un lecteur d'écran n'annonce pas ces deux titres : personne ne les a demandés
+    cap?.setAttribute('aria-live', 'off');
+    stops.forEach((s, i) => {
+      later(() => lensOn(s), i * 1750);
+      later(() => reader.at(s), i * 1750 + (i ? 320 : 120));
+    });
+    later(() => stop(), stops.length * 1750);
+  };
 }
 
 /* ---------- Sélecteur de langue : le curseur glisse, puis la page change de langue au même endroit ---------- */
@@ -780,7 +890,8 @@ initTradeStages();
 initLineReveal();
 initLenis();
 kick();
-const startStages = () => initStages().catch(() => $$('.stage[data-stage]').forEach(staticStage));
-const onLoaded = () => requestAnimationFrame(() => { restoreLangSpot(); startStages(); });
+// les panneaux partent dès la première image affichée, sans attendre la fin du chargement
+requestAnimationFrame(() => setTimeout(() => initStages().catch(() => $$('.stage[data-stage]').forEach(staticStage)), 0));
+const onLoaded = () => requestAnimationFrame(restoreLangSpot);
 if (document.readyState === 'complete') onLoaded();
 else window.addEventListener('load', onLoaded, { once: true });

@@ -142,11 +142,14 @@ const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
 // une couleur du site, lue dans ses variables CSS (_includes/site.css)
 export const cssColor = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 
-// Ressort critique amorti : rapproche value de target.
+// Ressort critique amorti : rapproche value de target. Un pas long (machine lente) est découpé en pas de 16 ms :
+// le mouvement garde sa durée, et le calcul reste stable.
 export function spring(s, target, dt, k = 170, c = 16) {
-  const a = k * (target - s.v) - c * s.vel;
-  s.vel += a * dt;
-  s.v += s.vel * dt;
+  for (let left = dt; left > 0; left -= 0.016) {
+    const h = Math.min(left, 0.016);
+    s.vel += (k * (target - s.v) - c * s.vel) * h;
+    s.v += s.vel * h;
+  }
   return Math.abs(target - s.v) > 0.0005 || Math.abs(s.vel) > 0.0005;
 }
 
