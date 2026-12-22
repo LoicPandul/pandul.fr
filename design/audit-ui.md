@@ -225,3 +225,36 @@ Réseau bridé à 1,6 Mbit/s, serveur compressé, médianes de trois tours, avan
 - axe-core : 0 violation (`/`, `/en/`, 404, menu ouvert). Texte à 200 % : aucun débordement, aucun texte coupé. Anneau de focus : 14:1 au moins.
 - Clavier : 61 arrêts à 390 px, 68 à 1440 px, 17 sur la 404, dans les deux sens ; tous finissent visibles.
 - JSON-LD : 0 erreur sur 1 461 fichiers. Adresses, balises `meta`, liens canoniques et JSON-LD identiques à l'octet près à ceux de `77f0c8e` ; `.well-known` identique à `main`.
+
+## Suite : quatre idées retenues, quatre réserves (23 décembre 2026)
+
+Parti de `1414e4b`. Loïc retient les propositions 1, 2, 3 et 5 ci-dessus ; la 4 est écartée, « Je vibe code » est sa décision du 26 octobre. Vu à 360, 390, 768 et 1440 px, en français et en anglais.
+
+| Demande ou réserve | Sort |
+|---|---|
+| « Me contacter » à la fin de « Ce que je fais ». | `26bd887` : bouton plein du site, 52 px, sur la colonne de texte. À 390 et 1440 px, il mène à l'adresse et à « Copier l'adresse », entières dans l'écran |
+| « En français et en anglais » dans la phrase de l'accueil. | `26bd887` : trois lignes à 360 et 390 px, deux à partir de 768 px, aucun mot seul de 320 à 1920 px. « Me contacter » garde 43 px au moins sous lui sur ordinateur. Balises `meta` et JSON-LD inchangés |
+| « Ce que je fais » avant les contenus. | `26bd887` : les contenus deviennent une section à part (`#contenus`), avec leur entrée de menu. Ordre du menu et ordre de la page identiques, six champs qui alternent, aucune ancre morte. Menu entier sans défilement jusqu'à 844 × 390 |
+| Quatre contenus en anglais à la une de `/en/`. | `8214c4c` : cours « Setting up your first Bitcoin node », documentation de Second, article « Coldcard: the technical autopsy of an entropy failure », tutoriel « Sparrow Wallet ». Les quatre répondent 200, en anglais. Les six cours de `/en/` mènent aussi à leur version anglaise |
+| Au téléphone, une loupe apparaît sur le portrait à l'arrivée. | `26bd887` : confirmé, environ 2 s après l'arrivée. Elle ne passe seule qu'à partir de 960 px, avec une souris |
+| Les grands titres se dessinent en lignes avant d'être lisibles. | `26bd887` : confirmé. À 4 000 px/s, les titres de troisième niveau et « 434 » entraient à une opacité de 0, le titre des clients coupé par les bords. Tous entrent maintenant à une opacité de 1, mots entiers, lignes pleines à 74 % au moins |
+| « …chaque bloc et chaque » coupé dans l'animation « Rédaction ». | `b0248ab` : la règle entoure une phrase entière. Relevé à quatre largeurs et dans les deux langues : 8 sur 8 |
+| La page 404 sera-t-elle servie par l'hébergeur ? | Oui : pandul.fr est sur GitHub Pages derrière Cloudflare, et deux adresses inconnues, dont une en `/en/`, y répondent 404 avec `/404.html`. `d5fc19d` ajoute la page anglaise pour les adresses en `/en/` |
+
+### Mesures
+
+Médianes de trois tours, avant et après mesurés en même temps, sur une machine chargée : les écarts de temps sont dans le bruit.
+
+| | Téléphone avant | après | Ordinateur avant | après |
+|---|---|---|---|---|
+| Premier affichage et plus grand élément | 768 ms | 700 ms | 660 ms | 640 ms |
+| Portrait animé | 1 922 ms | 2 129 ms | 2 341 ms | 2 372 ms |
+| Décalage de mise en page (CLS) | 0,0005 | 0,0006 | 0,0002 | 0,0003 |
+| Premier écran | 274 Ko | 274 Ko | 280 Ko | 280 Ko |
+| Visite entière, chaque image chargée | 424 Ko | 424 Ko | 434 Ko | 435 Ko |
+
+- Aucun défilement horizontal ni erreur de console de 320 à 1920 px, en français et en anglais.
+- axe-core : 0 violation (`/`, `/en/`, 404, menu ouvert). Aucune cible au doigt sous 44 px. Mouvement réduit : aucune animation en cours.
+- Clavier : 62 arrêts à 390 px, 70 à 1440 px, 18 sur la 404 ; tous finissent visibles, en marche arrière aussi (62 et 64).
+- JSON-LD : 0 erreur sur 1 461 fichiers. 96 adresses internes avec leurs ancres, aucune morte. `sitemap.xml`, `robots.txt`, `llms.txt` et `redirects.json` identiques à ceux de `1414e4b` ; `.well-known` identique à `main`.
+- Non essayé : un vrai téléphone, Safari, le nombre d'images par seconde.

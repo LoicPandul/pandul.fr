@@ -341,3 +341,16 @@ La matière du portrait sert maintenant à tout ce qui sépare, encadre ou illus
 - **Liens dans un paragraphe** : au doigt, leur zone s'étend du côté libre jusqu'à 44 px.
 - **Polices de repli** : calées pour que le texte ne bouge pas à l'arrivée des vraies (CLS 0,0005 au téléphone).
 - **Feuille de style** : `_includes/style.html` insère `site.css` sans ses commentaires.
+
+## Suite du 23 décembre 2026 : ordre de la page
+
+Demandes de Loïc. Quand cette section contredit une section plus haute, c'est elle qui vaut.
+
+- **Ordre** : accueil, clients, « Ce que je fais », contenus, projets, contact. Crème et noir alternent. Le menu suit cet ordre, avec une entrée « Mes contenus » (`#contenus`, « Publications » en anglais) : les contenus ont leur propre section, noire, et « 434 contenus publiés » est son titre.
+- **« Ce que je fais »** finit par « Me contacter », aligné sur la colonne de texte.
+- **Accroche** : « Rédacteur technique spécialisé sur Bitcoin, en français et en anglais. » Les espaces insécables tiennent « sur Bitcoin » et « et en anglais ». Le `jobTitle` du JSON-LD garde la forme courte.
+- **À la une en anglais** : `une_en: true` dans `_data` désigne les quatre contenus de `/en/`, un par type. La page française garde sa règle : première formation, documentation de Second, dernier article Wizardsardine, interview. `url_en` et `title_en` donnent la version anglaise d'un contenu quand elle existe.
+- **Titres** : la ligne ne descend plus sous 74 % de remplissage et le texte n'est plus jamais transparent. Un titre se lit dès son premier pixel, à toute vitesse de défilement ; le reste se remplit en montant.
+- **Loupe** : elle ne passe seule sur le portrait qu'à partir de 960 px, avec une souris. Au doigt, elle attend le geste.
+- **Règle de lecture** des pages dessinées : elle entoure une phrase entière, sur une ou deux lignes, et seulement quand elle est écrite.
+- **Page 404** : GitHub Pages ne sert que `/404.html`. À une adresse en `/en/…`, elle passe la main à `/en/404.html`, qui remet l'adresse demandée dans la barre. Sans JavaScript, la page reste dans les deux langues.
