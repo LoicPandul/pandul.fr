@@ -19,7 +19,12 @@
   <link rel="preconnect" href="https://static.cloudflareinsights.com">
   <link rel="preload" href="{{ '/assets/fonts/mona-sans.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="{{ '/assets/fonts/literata.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
-  <style>{% include site.css %}</style>
+  {%- if page.ref == 'accueil' %}
+  {%- comment -%} Le portrait de l'accueil : son moteur et sa figure partent avec la page, après les polices, au lieu d'attendre la fin du chargement. {%- endcomment %}
+  <link rel="modulepreload" href="{{ '/assets/js/lines.js' | relative_url }}?v={{ site.time | date: '%s' }}" fetchpriority="low">
+  <link rel="preload" href="{{ '/assets/img/lignes/portrait-figure.webp' | relative_url }}" as="image" type="image/webp" fetchpriority="low">
+  {%- endif %}
+  {% include style.html %}
   <link rel="icon" href="{{ '/assets/img/favicon.ico' | relative_url }}" sizes="any">
   <link rel="icon" type="image/svg+xml" href="{{ '/assets/img/favicon.svg' | relative_url }}">
 

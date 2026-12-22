@@ -1,0 +1,4 @@
+{%- comment -%} La feuille de style de la page, sans ses commentaires : ils restent dans _includes/site.css, le visiteur ne les télécharge pas. {%- endcomment -%}
+{%- capture css %}{% include site.css %}{% endcapture -%}
+{%- assign blocs = css | split: "/*" -%}
+<style>{% for b in blocs %}{% if forloop.first %}{{ b }}{% else %}{% assign note = b | split: "*/" | first | append: "*/" %}{{ b | remove_first: note }}{% endif %}{% endfor %}</style>
