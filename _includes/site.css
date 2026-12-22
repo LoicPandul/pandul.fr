@@ -668,6 +668,13 @@ html:not(.js) .only-hover, html:not(.js) .only-touch { display: none; }
   }
   /* le nom prend la hauteur libre de la colonne ; sur un écran bas, il cède la place à l'accroche et au bouton */
   .hero-name { flex-direction: column; font-size: clamp(9rem, min(17vw, 24svh), 17rem); }
+  /* portable à écran bas (650 à 740 px utiles) : le bouton de l'accueil reste entier dans le premier écran */
+  @media (max-height: 740px) {
+    .hero-text { padding: 12px 0 28px; }
+    .hero-name { font-size: clamp(6.5rem, 20svh, 9.5rem); }
+    .hero-lead { margin-top: 28px; }
+    .hero-text .actions { margin-top: 24px; }
+  }
   @media (min-height: 860px) { .hero-name { font-size: min(17vw, 27svh, 20rem); } }
   @media (min-height: 1000px) { .hero-name { font-size: min(17vw, 30svh, 20rem); } }
   .hero-stage {
@@ -830,7 +837,7 @@ a.brand-link:focus-visible { color: var(--ink); }
   .brands-row { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); }
   /* la période se lit sur la ligne des logos : centrée sur la hauteur de leur boîte */
   .brands-period { grid-column: 1 / 3; padding-top: calc((var(--box) - 1.3em) / 2); }
-  .brands-list { grid-column: 3 / 13; }
+  .brands-list { grid-column: 3 / 13; column-gap: 40px; }
 }
 
 /* Contenus publiés : quatre contenus à la une, puis l'index entier, avec recherche et filtres (site.js, initWorks) */
@@ -1026,9 +1033,10 @@ html.js .trade-solo { display: block; height: min(108vw, 520px); margin-block: 4
     font: 640 var(--s-small)/1 var(--font-ui);
     color: var(--ink-soft);
     text-decoration: none;
-    transition: background-color var(--t-ui), color var(--t-ui);
+    transition: background-size var(--t-ui) var(--ease-out), color var(--t-ui);
   }
-  .trades-tabs a.is-current { background: var(--mark); color: var(--ink); }
+  .trades-tabs a { background: linear-gradient(var(--mark), var(--mark)) center / 100% 0 no-repeat; }
+  .trades-tabs a.is-current { background-size: 100% 30px; color: var(--ink); }
   /* le texte du premier onglet tombe sur la colonne du texte, son surlignage déborde comme les autres */
   .trades-tabs a:first-child { margin-left: -5px; }
   /* petit téléphone : les trois onglets tiennent dans l'écran à 15 px, avec moins de marge intérieure */
@@ -1277,7 +1285,8 @@ html.js .defn:not(.is-drawn) .defn-text, html.js .defn:not(.is-drawn) .defn-term
   .contact-mail a:hover { color: var(--ink); }
   .contact-mail a:hover::before { transform: scaleX(1); }
 }
-.contact-photo { margin: 0 0 20px; width: min(54vw, 300px); }
+.contact-photo { margin: 0 0 20px; width: min(50vw, 300px); }
+@media (min-width: 600px) and (max-width: 959px) { .contact-photo { width: 420px; } }
 .contact-photo picture { display: block; }
 @media (max-width: 599px) { .contact .contact-mail { margin-top: 32px; } .contact .contact-copy { margin-top: 36px; } }
 .contact-photo img { width: 100%; height: auto; }

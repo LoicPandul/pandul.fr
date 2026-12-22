@@ -480,8 +480,11 @@ function initDict() {
   // _scripts/definitions-extraits.py réécrit désormais les formules, ce filtre ne devrait plus rien écarter
   // les titres du dictionnaire sont en capitales : « OP_RETURN - 0X6A », « DB.LOG » y perdent leur notation exacte
   const sound = (d) => !/\s[.,](\s|$)/.test(d.d) && !/\b0X\d|\w\.[A-Z]{2,}/.test(d.t);
+  const drawn = new Set([current]);
   const pick = (all) => {
-    const list = all.filter(sound);
+    // aucune définition ne revient avant que toutes soient passées
+    let list = all.filter((d) => sound(d) && !drawn.has(d.t));
+    if (!list.length) { drawn.clear(); list = all.filter(sound); }
     const curLetter = current.charAt(0);
     let d = null;
     for (let tries = 0; tries < 16; tries++) {
@@ -493,7 +496,7 @@ function initDict() {
   };
   // pose la définition ; « animate » : fondu du texte et lettre qui se redessine
   const show = (d, animate) => {
-    current = d.t; seen = d.s;
+    current = d.t; seen = d.s; drawn.add(d.t);
     try { localStorage.setItem(KEY, d.s); } catch (e) { /* idem */ }
     const apply = () => {
       const h0 = box.offsetHeight, b0 = btn.getBoundingClientRect().top;

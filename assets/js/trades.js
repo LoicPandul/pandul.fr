@@ -110,7 +110,7 @@ function page(i, W, H, f, ctx, rich = false) {
 
   if (i === 0) {
     // Une page de tutoriel, posée sur la planche
-    const sw = Math.min(W - 2 * pad, Math.max(H * 0.82, W * 0.9));
+    const sw = W - 2 * pad;
     const sx = (W - sw) / 2, sy = pad, sh = H - 2 * pad;
     box('sheet', sx, sy, sw, sh, C.sheet, 4);
     const ip = Math.max(16, sw * 0.085);

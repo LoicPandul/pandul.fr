@@ -309,9 +309,9 @@
 <section class="contact" id="contact" aria-labelledby="t-contact">
   <figure class="contact-photo" data-reveal="wipe" style="--d:1">
     <picture>
-      {%- comment -%} Au téléphone, moins de lignes, plus épaisses : à 200 px de large, celles de l'ordinateur se touchent. {%- endcomment %}
-      <source media="(max-width: 959px)" srcset="{{ '/assets/img/lignes/portrait-contact-600.webp' | relative_url }}" width="600" height="675">
-      <img src="{{ '/assets/img/lignes/portrait-contact-1200.webp' | relative_url }}" alt="{{ t.contact.alt }}" width="1200" height="1350" loading="lazy" decoding="async">
+      {%- comment -%} Au téléphone, le même portrait serré sur le visage : à 200 px de large, le regard se lit encore. {%- endcomment %}
+      <source media="(max-width: 599px)" srcset="{{ '/assets/img/lignes/portrait-contact-660.webp' | relative_url }}" width="660" height="831">
+      <img src="{{ '/assets/img/lignes/portrait-contact-1200.webp' | relative_url }}" alt="{{ t.contact.alt }}" width="1200" height="1420" loading="lazy" decoding="async">
     </picture>
   </figure>
   <h2 class="display contact-title line-reveal" id="t-contact">{{ t.contact.title }}</h2>
