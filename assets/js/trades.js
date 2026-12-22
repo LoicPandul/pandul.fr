@@ -133,7 +133,7 @@ function page(i, W, H, f, ctx, rich = false) {
     y += f * 0.7;
     const steps = TX.steps;
     steps.forEach((s, n) => {
-      const cy = y + f * 0.95;
+      const cy = y + f * 0.95 * G;
       L.texts.push({ k: 'a-n' + n, s: String(n + 1), x: x0 + f * 0.62, y: cy, font: `760 ${f * 0.78}px ${F_UI}`, col: C.ink, align: 'center', dot: f * 0.62 });
       // retrait de 2,4 : le cadre de la règle de lecture, posé sur la ligne, laisse un vrai jour avant la pastille
       y = flow(s, { x: x0 + f * 2.4, y, w: w0 - f * 2.4, size: f * 0.95, weight: 620, family: F_UI, lh: f * 1.9, col: C.barDark, thick: 0.4, write: 1 });
@@ -153,7 +153,7 @@ function page(i, W, H, f, ctx, rich = false) {
       box('side', sx, sy + th, nw, sh - th, C.bone, 0);
       let ny = sy + th + f * 1.1;
       nav.forEach((s, n) => {
-        if (n === 0) box('note', sx + f * 0.55, ny + f * 0.1, nw - f * 1.1, f * 1.7, C.mark, 2);
+        if (n === 0) box('note', sx + f * 0.55, ny + f * (0.95 * G - 0.85), nw - f * 1.1, f * 1.7, C.mark, 2);
         ny = flow(s, { x: sx + f, y: ny, w: nw - f * 1.6, size: f * 0.86, weight: n ? 560 : 700, family: F_UI, lh: f * 1.9, col: n ? C.bar : C.ink, thick: 0.34 });
       });
       mx = sx + nw + f * 1.4; mw = sw - nw - f * 2.6; y = sy + th + f * 1.2;
@@ -163,7 +163,7 @@ function page(i, W, H, f, ctx, rich = false) {
       nav.slice(0, 3).forEach((s, n) => {
         ctx.font = `${n ? 560 : 700} ${f * 0.86}px ${F_UI}`;
         const ww = ctx.measureText(s).width;
-        if (n === 0) box('note', nx - f * 0.35, ny + f * 0.1, ww + f * 0.7, f * 1.7, C.mark, 2);
+        if (n === 0) box('note', nx - f * 0.35, ny + f * (0.95 * G - 0.85), ww + f * 0.7, f * 1.7, C.mark, 2);
         flow(s, { x: nx, y: ny, w: ww + 2, size: f * 0.86, weight: n ? 560 : 700, family: F_UI, lh: f * 1.9, col: n ? C.bar : C.ink, thick: 0.34 });
         nx += ww + f * 1.3;
       });
@@ -193,7 +193,7 @@ function page(i, W, H, f, ctx, rich = false) {
       y = flow(s, { x: mx + cs, y, w: cw, size: cs, family: F_CODE, lh: clh, indent: cs * 1.2, thick: 0.42,
         col: (w) => (w === '$' ? C.mark : chk ? C.pale : C.barDark), tcol: chk ? C.paper : C.pale });
       if (!narrow && y - ry > clh * 1.5) L.fit = false;
-      if (chk) L.checks.push({ k: 'b-k' + k, x: mx + mw - f * 1.1, y: ry + clh / 2, s: f * 0.5, col: C.mark, at: 0.18 + k++ * 0.2 });
+      if (chk) L.checks.push({ k: 'b-k' + k, x: mx + mw - f * 1.1, y: ry + clh * G / 2, s: f * 0.5, col: C.mark, at: 0.18 + k++ * 0.2 });
     });
     y += cs * 0.9;
     box('block', mx, cy0, mw, y - cy0, C.ink, 5);
@@ -245,7 +245,7 @@ function page(i, W, H, f, ctx, rich = false) {
       y = flow(s.trimStart(), { x: x0 + ind, y, w: w0 - ind, size: cs, family: F_CODE, lh: clh, indent: cs * 2.4, thick: 0.42,
         col: (w) => (comment ? C.code : KW.has(w) ? C.mark : C.pale), tcol: comment ? C.pale : C.paper });
       if (!narrow && y - ry > clh * 1.5) L.fit = false;
-      text('c-l' + ln, String(ln), sx + gw - cs * 0.7, ry + clh / 2, Math.max(10, cs * 0.8), 500, F_CODE, C.code, 'right');
+      text('c-l' + ln, String(ln), sx + gw - cs * 0.7, ry + clh * G / 2, Math.max(10, cs * 0.8), 500, F_CODE, C.code, 'right');
       ln++;
     }
     // le terminal en bas
@@ -261,7 +261,7 @@ function page(i, W, H, f, ctx, rich = false) {
     const tY = sy + sh - f * 0.8 - tH;
     tl.forEach((b) => { b.y += tY + cs * 0.8; L.bars.push(b); });
     box('block', tx, tY, tW, tH, C.deep, 5);
-    L.checks.push({ k: 'c-k', x: tx + f * 1.35, y: tY + cs * 0.8 + oy + cs * 0.2 + clh / 2, s: f * 0.5, col: C.mark, at: 0.82 });
+    L.checks.push({ k: 'c-k', x: tx + f * 1.35, y: tY + cs * 0.8 + oy + cs * 0.2 + clh * G / 2, s: f * 0.5, col: C.mark, at: 0.82 });
     L.fit = L.fit && y < tY - f * 0.5;
   }
   // ordre d'écriture : chaque trait connaît sa part du texte à écrire
@@ -300,7 +300,8 @@ export function build(i, W, H, ctx) {
   }
   // puis le plus grand interligne qui tient encore
   const f = L.f;
-  for (let g = 1.4; g > 1; g -= 0.05) {
+  // (la page de documentation, plus courte, peut s'étirer davantage : elle finissait sur 130 px de vide)
+  for (let g = i === 1 ? 1.65 : 1.4; g > 1; g -= 0.05) {
     G = g;
     const L2 = page(i, W, H, f, ctx, L.rich);
     if (L2.fit) { L = L2; break; }

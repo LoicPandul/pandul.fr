@@ -290,10 +290,14 @@
       <p class="actions" data-reveal style="--d:2"><a class="btn" href="https://gerfaut-wallet.com" data-magnetic>{{ t.projects.gerfaut_open }}</a></p>
     </div>
     <figure class="gerfaut-shot" data-reveal="wipe" style="--d:2">
-      <img src="{{ '/assets/img/gerfaut/accueil-1200.webp' | relative_url }}"
-           srcset="{{ '/assets/img/gerfaut/accueil-700.webp' | relative_url }} 700w, {{ '/assets/img/gerfaut/accueil-1200.webp' | relative_url }} 1200w"
-           sizes="(min-width: 960px) 44vw, 100vw" width="1200" height="751" loading="lazy" decoding="async"
-           alt="{{ t.projects.gerfaut_alt }}">
+      <picture>
+        {%- comment -%} Au téléphone, la colonne de droite de la même capture (historique du solde et dernières transactions) : l'écran entier, réduit à 350 px, ne se lit plus. {%- endcomment %}
+        <source media="(max-width: 599px)" srcset="{{ '/assets/img/gerfaut/accueil-carre-566.webp' | relative_url }}" width="566" height="662">
+        <img src="{{ '/assets/img/gerfaut/accueil-1200.webp' | relative_url }}"
+             srcset="{{ '/assets/img/gerfaut/accueil-700.webp' | relative_url }} 700w, {{ '/assets/img/gerfaut/accueil-1200.webp' | relative_url }} 1200w"
+             sizes="(min-width: 960px) 44vw, 100vw" width="1200" height="751" loading="lazy" decoding="async"
+             alt="{{ t.projects.gerfaut_alt }}">
+      </picture>
     </figure>
   </article>
 </section>

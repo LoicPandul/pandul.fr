@@ -90,13 +90,24 @@ document.addEventListener('click', (e) => {
   const target = document.getElementById(decodeURIComponent(url.hash.slice(1)));
   if (!target) return;
   e.preventDefault();
+  jump(target);
+  history.pushState(null, '', url.hash);
+});
+function jump(target) {
   const menu = $('#menu');
   if (menu && menu.open) menu.close('jump');
   scrollToTarget(target);
   // le focus suit le saut : sans lui, Tab repart du lien quitté et non de la section atteinte
   if (!target.matches('a[href], button, input, select, textarea, [tabindex]')) target.setAttribute('tabindex', '-1');
   target.focus({ preventScroll: true });
-  history.pushState(null, '', url.hash);
+}
+// « Me contacter » ouvre la messagerie. Sur un ordinateur qui n'en a pas, le clic ne donnait rien :
+// la page descend en même temps jusqu'à Contact, où l'adresse se lit et se copie.
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a[href^="mailto:"]');
+  const contact = $('#contact');
+  if (!a || !contact || contact.contains(a) || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey) return;
+  setTimeout(() => jump(contact), 60);
 });
 
 /* Rangées à glisser (téléphone, ou page très agrandie) : au clavier, la carte atteinte vient se caler au bord.

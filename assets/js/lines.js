@@ -127,7 +127,7 @@ void main(){
   if (uHiOn > 0.5) {
     for (int i = 0; i < 4; i++) {
       vec3 sg = uHi[i];
-      if (sg.y < sg.z && abs(row - sg.x) < 0.5 && q.x >= sg.y - 3.0 && q.x <= sg.z + 3.0) hi = 1.0;
+      if (sg.y < sg.z && abs(row - sg.x) < 0.5 && q.x >= sg.y - 0.9 && q.x <= sg.z + 0.9) hi = 1.0;
     }
   }
   vec3 bg = mix(uPaper, uMark, hi);
@@ -323,16 +323,20 @@ export class LineStage {
       while (true) {
         const word = words[wi % words.length];
         const ww = x.measureText(word.w).width;
-        const need = line.length ? used + space + ww : ww;
+        // entre deux titres, un blanc plus large : on voit où l'un finit et où l'autre commence, et le surligneur ne déborde pas
+        const prev = line[line.length - 1];
+        const gap = prev ? (prev[0].ti === word.ti ? space : space * 2.6) : 0;
+        const need = used + gap + ww;
         if (need > W && line.length) break;
-        line.push([word, ww]); used = need; wi++;
+        line.push([word, ww, gap]); used = need; wi++;
         if (need > W) break;
       }
       const gaps = line.length - 1;
       const extra = gaps > 0 ? (W - used) / gaps : 0;
       let px = 0;
       const segs = [];
-      for (const [word, ww] of line) {
+      for (const [word, ww, gap] of line) {
+        if (gap) px += gap + extra;
         x.fillStyle = '#00ff00';
         x.fillRect(px, yc - pitch * 0.5, ww, pitch);
         x.fillStyle = '#ff0000';
@@ -340,7 +344,7 @@ export class LineStage {
         const last = segs[segs.length - 1];
         if (last && last.ti === word.ti) last.x1 = (px + ww) / k;
         else segs.push({ ti: word.ti, x0: px / k, x1: (px + ww) / k });
-        px += ww + space + extra;
+        px += ww;
       }
       this.rowSegs.push(segs);
     }

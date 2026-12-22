@@ -27,7 +27,7 @@
     - nom: "Wizardsardine"
       logo: "wizardsardine.svg"
       ratio: 8.43
-      optique: 1.32
+      optique: 0.95
       travail: "Rédaction d'articles de blog et de contenus pour leur compte X (Twitter)"
       travail_en: "Blog articles and posts for their X (Twitter) account"
       comptes:
