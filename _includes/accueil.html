@@ -91,13 +91,14 @@
       <ul class="wb-rest">
       {%- endif %}
       <{{ wtag }} class="wb wb-{{ forloop.index }}" data-reveal style="--d:{{ forloop.index0 }}">
-        <a class="card wb-card" href="{{ w.url }}" rel="noopener">
+        <a class="wb-card" href="{{ w.url }}" rel="noopener">
           {%- if w.code %}
           {%- assign code = w.code | downcase | remove: " " %}
-          <img class="wb-img" src="{{ '/assets/img/pbn-' | append: code | append: '-thumbnail.webp' | relative_url }}" alt="" width="720" height="405" loading="lazy" decoding="async">
+          <span class="wb-cover"><img class="wb-img" src="{{ '/assets/img/pbn-' | append: code | append: '-thumbnail.webp' | relative_url }}" alt="" width="720" height="405" loading="lazy" decoding="async"></span>
           {%- endif %}
-          <span class="wb-meta"><span class="wb-tags">{% include drapeau.html langue=wl %}<span class="badge">{{ w.platform | replace: "Decouvre", "Découvre" }}</span> <span class="badge badge-outline">{{ t.works.kinds[w.type] }}</span></span><span class="wb-go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg></span></span>
-          <span class="wb-title"{% if wl != page.lang %} lang="{{ wl }}"{% endif %}>{% if en and w.title_en %}{{ w.title_en }}{% else %}{{ w.title | replace: ' ?', '&nbsp;?' | replace: ' !', '&nbsp;!' | replace: ' :', '&nbsp;:' }}{% endif %}</span>
+          <span class="wb-tags">{% include drapeau.html langue=wl %}<span class="badge">{{ w.platform | replace: "Decouvre", "Découvre" }}</span> <span class="badge badge-outline">{{ t.works.kinds[w.type] }}</span></span>
+          <span class="wb-title"{% if wl != page.lang %} lang="{{ wl }}"{% endif %}><span>{% if en and w.title_en %}{{ w.title_en }}{% else %}{{ w.title | replace: ' ?', '&nbsp;?' | replace: ' !', '&nbsp;!' | replace: ' :', '&nbsp;:' }}{% endif %}</span></span>
+          <svg class="wi-go wb-go" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M9 7h8v8"/></svg>
         </a>
       </{{ wtag }}>
       {%- endfor %}
@@ -309,7 +310,7 @@
   <h2 class="display contact-title line-reveal" id="t-contact">{{ t.contact.title }}</h2>
   <p class="lead contact-lead" data-reveal style="--d:1">{{ t.contact.lead }}</p>
   <p class="contact-mail"><a class="line-reveal" href="mailto:info@pandul.fr">info@pandul.fr</a></p>
-  <p class="contact-copy" data-reveal style="--d:2">
+  <p class="contact-copy">
     <button class="btn btn-paper" type="button" data-copy="info@pandul.fr" hidden>{{ t.contact.copy }}</button>
     <span class="copy-status" role="status" data-copy-status></span>
   </p>

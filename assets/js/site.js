@@ -67,8 +67,22 @@ function scrollToTarget(el) {
   if (!el) return;
   // un titre pas encore apparu est décalé par son animation d'entrée (translateY) : on vise sa place finale
   const ty = new DOMMatrixReadOnly(getComputedStyle(el).transform === 'none' ? undefined : getComputedStyle(el).transform).m42 || 0;
-  if (lenis) { lenis.scrollTo(el, { offset: -barHeight() - 8 - ty, duration: 1.2 }); kick(); }
+  // une section a déjà son propre blanc en tête, plus haut que la barre : elle se cale sur le haut de l'écran, comme au doigt
+  const top = el.matches('main > section') ? 0 : barHeight() + 8;
+  const extra = el.id === 'contact' ? contactExtra(el) : 0;
+  if (lenis) { lenis.scrollTo(el, { offset: extra - top - ty, duration: 1.2 }); kick(); }
+  else if (extra) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + extra, behavior: reduce ? 'auto' : 'smooth' });
   else el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+}
+// Écran bas : Contact descend assez pour montrer l'adresse et le bouton qui la copie. Si le portrait posé au-dessus du titre
+// devait y perdre le haut du visage, la page passe le portrait : il se montre entier ou pas du tout.
+function contactExtra(el) {
+  const y = (s) => $(s, el).getBoundingClientRect();
+  const top = el.getBoundingClientRect().top;
+  const extra = Math.max(0, y('.contact-copy').bottom - top + 24 - window.innerHeight);
+  const photo = y('.contact-photo'), title = y('.contact-title');
+  const cut = photo.bottom <= title.top + 1 && extra > photo.top - top;
+  return cut ? Math.max(extra, photo.bottom - top + 4) : extra;
 }
 function initLenis() {
   if (!fine || reduce) { if (!reduce) html.style.scrollBehavior = 'smooth'; return; }
@@ -110,10 +124,10 @@ document.addEventListener('click', (e) => {
   setTimeout(() => jump(contact), 60);
 });
 
-/* Rangées à glisser (téléphone, ou page très agrandie) : au clavier, la carte atteinte vient se caler au bord.
+/* Formations, au téléphone : au clavier, la carte atteinte vient se caler au bord.
    Sans cela, l'aimantation ramène la rangée en arrière et le focus reste sur une carte à moitié sortie. */
 document.addEventListener('focusin', (e) => {
-  const card = e.target.closest('.wb-rest .wb, .courses li');
+  const card = e.target.closest('.courses li');
   const row = card?.parentElement;
   if (!row || row.scrollWidth <= row.clientWidth + 1 || !e.target.matches(':focus-visible')) return;
   row.scrollTo({ left: card.offsetLeft - row.firstElementChild.offsetLeft, behavior: reduce ? 'auto' : 'smooth' });
@@ -237,7 +251,7 @@ function initReveal() {
       const side = row && row.scrollWidth > row.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(row).overflowX);
       for (const el of side ? $$(':scope > [data-reveal]', row) : [en.target]) { show(el); io.unobserve(el); }
     }
-  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 });
+  }); // dès le premier pixel : un bloc déjà à l'écran ne reste pas vide en attendant la suite du défilement
   els.forEach((e) => io.observe(e));
 }
 
@@ -567,7 +581,8 @@ function initLineReveal() {
     for (const el of els) {
       const r = el.getBoundingClientRect();
       if (r.bottom < -50 || r.top > vh + 50) continue;
-      const p = clamp((vh * 0.96 - r.top) / (vh * 0.42));
+      // l'adresse ferme la page, elle ne monte jamais au milieu de l'écran : elle finit de s'écrire dès le bas
+      const p = clamp((vh * 0.96 - r.top) / (vh * (el.matches('.contact-mail a') ? 0.14 : 0.42)));
       const f = 0.1 + 0.9 * (1 - Math.pow(1 - p, 2.2));
       if (Math.abs((last.get(el) ?? -1) - f) < 0.002) continue;
       last.set(el, f);

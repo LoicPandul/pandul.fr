@@ -292,9 +292,6 @@ main .trade :is(a, button) { scroll-margin-top: calc(var(--bar-h) + 76px); }
 /* Drapeau de langue : un disque de 16 px cerclé d'un filet, à côté d'un badge ou d'un libellé */
 .flag { flex: none; display: inline-block; width: 16px; height: 16px; border-radius: 50%; outline: 1px solid var(--border-strong); outline-offset: 0; vertical-align: -3px; }
 
-/* Carte : une surface bordée ; une carte qui est un lien répond au survol et au focus */
-.card { display: block; background: var(--surface); color: var(--fg); border: 1px solid var(--border); }
-
 /* Champs : texte et liste déroulante, même hauteur et même bordure ; l'icône se pose dans le champ */
 .field { position: relative; display: flex; align-items: center; min-width: 0; }
 .input, .select {
@@ -460,6 +457,7 @@ html.js .bar.is-top .bar-name, html.js .bar.is-top .bar-cta { opacity: 0; visibi
   position: relative;
   flex: none;
   display: flex;
+  gap: 4px;
   padding: 3px;
   border-radius: 999px;
   background: var(--surface);
@@ -474,7 +472,7 @@ html.js .bar.is-top .bar-name, html.js .bar.is-top .bar-cta { opacity: 0; visibi
   width: var(--lw); height: var(--lw);
   border-radius: 50%;
   background: var(--fg);
-  transform: translateX(calc(var(--on) * var(--lw)));
+  transform: translateX(calc(var(--on) * (var(--lw) + 4px)));
   transition: transform var(--t-ui) cubic-bezier(0.3, 1.35, 0.45, 1), background-color var(--t-answer) ease;
 }
 .lang-opt {
@@ -487,7 +485,7 @@ html.js .bar.is-top .bar-name, html.js .bar.is-top .bar-cta { opacity: 0; visibi
   -webkit-tap-highlight-color: transparent;
 }
 /* zone de toucher de 44 px sans grossir l'interrupteur */
-.lang-opt::after { content: ""; position: absolute; inset: -9px -1px; }
+.lang-opt::after { content: ""; position: absolute; inset: -9px -2px; }
 .lang-opt:first-child::after { left: -15px; }
 .lang-opt:last-child::after { right: -13px; }
 .lang-opt svg {
@@ -497,8 +495,8 @@ html.js .bar.is-top .bar-name, html.js .bar.is-top .bar-cta { opacity: 0; visibi
   transition: opacity var(--t-answer) ease, transform var(--t-ui) cubic-bezier(0.3, 1.35, 0.45, 1);
 }
 .lang[data-lang=fr] [hreflang=fr] svg, .lang[data-lang=en] [hreflang=en] svg { opacity: 1; box-shadow: 0 0 0 2px var(--bg); }
-/* focus clavier : l'anneau entoure le drapeau visé, pas la pilule entière ; il passe au-dessus de son voisin */
-.lang-opt:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; z-index: 2; }
+/* focus clavier : un cadre carré comme partout ailleurs, autour du drapeau visé ; le rond plein reste la langue affichée */
+.lang-opt:focus-visible { outline: 3px solid var(--ring); outline-offset: 0; border-radius: 0; z-index: 2; }
 .lang-opt:focus-visible svg { opacity: 1; transform: scale(1.12); }
 @media (hover: hover) {
   .lang-opt:not([aria-current]):hover svg { opacity: 1; transform: scale(1.1); }
@@ -844,82 +842,58 @@ a.brand-link:focus-visible { color: var(--ink); }
 }
 .works-sub { margin: var(--head-gap) 0 24px; font: 760 var(--s-lead)/1.15 var(--font-ui); letter-spacing: -0.01em; }
 
-/* À la une : la formation (avec sa couverture) en grand, puis les trois autres cartes, sans image,
-   dans leur propre liste : elles ne prennent jamais la hauteur de la couverture */
-.works-bento, .wb-rest { display: grid; gap: var(--gutter); }
+/* À la une : la formation en grand, sa couverture posée sur la trame de lignes comme la capture de Gerfaut ; les trois
+   autres contenus en rangées séparées d'un filet, comme l'index qui suit. Ni cadre ni surface : le filet suffit. */
+.works-bento { display: grid; }
 .wb-rest { list-style: none; margin: 0; padding: 0; }
 .wb { min-width: 0; }
+.wb-rest .wb { border-top: 1px solid var(--border-strong); }
+.wb-rest .wb:last-child { border-bottom: 1px solid var(--border-strong); }
 .wb-card {
-  --pad: clamp(18px, 1.8vw, 28px);
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  height: 100%;
-  padding: var(--pad);
-  text-decoration: none;
-  transition: border-color var(--t-answer) ease, color var(--t-ui) var(--ease-out), transform var(--t-answer) var(--ease-out);
-}
-/* au survol, l'orange balaie la carte de gauche à droite, comme sous les marques */
-.wb-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--mark);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform var(--t-ui) var(--ease-out);
-}
-.wb-img { width: calc(100% + 2 * var(--pad)); max-width: none; height: auto; aspect-ratio: 16 / 9; object-fit: cover; margin: calc(-1 * var(--pad)) calc(-1 * var(--pad)) 4px; background: var(--plate); }
-/* les étiquettes passent à la ligne entre elles, la flèche reste en haut à droite */
-.wb-meta { display: flex; align-items: flex-start; gap: 12px; }
-.wb-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; padding-top: 6px; }
-.wb-title { margin-top: auto; font: 720 clamp(1.1875rem, 1.25rem + 0.3vw, 1.5rem)/1.22 var(--font-ui); letter-spacing: -0.01em; text-wrap: balance; }
-/* deux tailles dans « À la une » : la formation au pas Titre, les trois autres cartes à la même taille ;
-   au téléphone, les cartes défilent côte à côte et gardent toutes la même */
-@media (min-width: 600px) { .wb-1 .wb-title { font-size: var(--s-title); line-height: 1.1; } }
-@media (min-width: 960px) { .wb-2 .wb-title, .wb-3 .wb-title, .wb-4 .wb-title { font-size: 1.25rem; line-height: 1.25; } }
-/* la flèche ferme la ligne des étiquettes : le titre garde toute la largeur de la carte */
-.wb-go {
-  flex: none;
-  margin-left: auto;
   display: grid;
-  place-items: center;
-  width: 36px; height: 36px;
-  border: 1px solid var(--border-strong);
-  transition: border-color var(--t-answer) ease, background-color var(--t-answer) ease;
+  grid-template-columns: minmax(0, 1fr) 20px;
+  grid-template-areas: "tags go" "title title";
+  align-content: center;
+  gap: 12px 16px;
+  height: 100%;
+  padding: 18px 0 20px;
+  color: inherit;
+  text-decoration: none;
 }
-.wb-go svg, .wi-go { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: square; transition: transform var(--t-ui) var(--ease-out); }
+.wb-1 .wb-card { grid-template-areas: "cover cover" "tags go" "title title"; align-content: start; padding-top: 0; padding-bottom: 32px; }
+/* la trame : un trait tous les 7 px ; au survol il s'épaissit, comme les lignes du portrait sous la loupe */
+@property --tw { syntax: "<length>"; inherits: false; initial-value: 1px; }
+.wb-cover {
+  grid-area: cover;
+  display: block;
+  margin: 0 calc(-1 * var(--margin)) 12px;
+  padding: 28px var(--margin) 29px;
+  background: repeating-linear-gradient(to bottom, var(--border-strong) 0 var(--tw), transparent var(--tw) 7px);
+  transition: --tw var(--t-ui) var(--ease-out);
+}
+.wb-img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: var(--plate); }
+.wb-tags { grid-area: tags; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.wb-title { grid-area: title; font: 720 var(--s-lead)/1.22 var(--font-ui); letter-spacing: -0.01em; text-wrap: balance; transition: color var(--t-ui) var(--ease-out); }
+.wb-1 .wb-title { font-size: var(--s-title); line-height: 1.14; }
+/* le même coup de surligneur que sur les formations */
+.wb-title > span { padding: 0 0.12em; margin: 0 -0.12em; -webkit-box-decoration-break: clone; box-decoration-break: clone; background: var(--hl-ui); background-size: 0 1.1em; transition: background-size var(--t-ui) var(--ease-out); }
+.wb-go { grid-area: go; align-self: center; }
+.wi-go { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: square; transition: transform var(--t-ui) var(--ease-out); }
 @media (hover: hover) {
-  .wb-card:hover { color: var(--ink); border-color: var(--mark); }
-  .wb-card:hover::before { transform: scaleX(1); }
-  .wb-card:hover .badge { --fg: var(--ink); --bg: var(--mark); --border-strong: color-mix(in srgb, var(--ink) 45%, transparent); }
-  .wb-card:hover .wb-go { border-color: var(--ink); background: var(--ink); color: var(--mark); }
-  .wb-card:hover .wb-go svg { transform: translate(2px, -2px); }
+  .wb-card:hover .wb-title { color: var(--ink); }
+  .wb-card:hover .wb-title > span { background-size: 100% 1.1em; }
+  .wb-card:hover .wb-cover { --tw: 3px; }
+  .wb-card:hover .wi-go { transform: translate(2px, -2px); }
 }
-.wb-card:active { transform: scale(0.99); }
-/* tablette : la formation sur toute la ligne, les trois autres cartes empilées dessous, chacune à la hauteur de son texte */
+.wb-card:active { opacity: 0.72; }
 @media (min-width: 960px) {
-  /* la formation à gauche ; à droite, les trois autres cartes empilées se partagent sa hauteur :
-     aucune carte large et basse qui garderait un vide entre ses étiquettes et son titre */
-  .works-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (max-width: 599px) {
-  /* téléphone : la formation sur toute la largeur, les trois autres cartes défilent de côté dessous, la suivante dépasse du bord */
-  .wb-rest {
-    display: flex;
-    margin: 0 calc(-1 * var(--margin));
-    padding: 0 var(--margin) 4px;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scroll-padding: 0 var(--margin);
-    scrollbar-width: none;
-  }
-  .wb-rest::-webkit-scrollbar { display: none; }
-  .wb-rest .wb { flex: 0 0 min(72vw, 300px); scroll-snap-align: start; }
+  /* à droite, les trois rangées se partagent la hauteur de la formation : le premier filet au ras de la trame */
+  .works-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gutter); }
+  .wb-1 { margin-right: var(--stage-gap); }
+  .wb-rest { display: grid; grid-auto-rows: 1fr; }
+  .wb-card { grid-template-areas: "tags go" "title go"; column-gap: 32px; }
+  .wb-1 .wb-card { padding-bottom: 0; }
+  .wb-cover { margin: 0 0 16px calc(-1 * var(--margin)); padding: 42px 42px 43px var(--margin); }
 }
 
 /* L'index : barre d'outils, état, lignes */
@@ -1262,8 +1236,10 @@ html.js .defn:not(.is-drawn) .defn-text, html.js .defn:not(.is-drawn) .defn-term
   .contact-mail { margin-top: 48px; }
 }
 @media (min-width: 960px) and (max-height: 800px) {
-  .contact { --jl: 6px; padding-top: 88px; padding-bottom: 80px !important; }
-  .contact-mail { margin-top: 40px; }
+  .contact { --jl: 6px; padding-top: 72px; padding-bottom: 72px !important; }
+  .contact .contact-lead { margin-top: 24px; }
+  .contact .contact-mail { margin-top: 28px; }
+  .contact .contact-copy { margin-top: 36px; }
 }
 .contact-mail a {
   position: relative;
@@ -1283,7 +1259,7 @@ html.js .defn:not(.is-drawn) .defn-text, html.js .defn:not(.is-drawn) .defn-term
 .contact-mail a::before {
   content: "";
   position: absolute;
-  inset: 0.04em -0.06em -0.18em; /* jusque sous les jambages du p et du @ */
+  inset: 0.04em -0.09em -0.18em -0.06em; /* jusque sous les jambages du p et du @ ; à droite, l'interlettrage négatif rogne 0,02 em */
   z-index: -1;
   background: var(--mark);
   transform: scaleX(0);
@@ -1295,6 +1271,7 @@ html.js .defn:not(.is-drawn) .defn-text, html.js .defn:not(.is-drawn) .defn-term
   .contact-mail a:hover::before { transform: scaleX(1); }
 }
 .contact-photo { margin: 0 0 20px; width: min(60vw, 300px); }
+@media (max-width: 599px) { .contact .contact-mail { margin-top: 32px; } .contact .contact-copy { margin-top: 36px; } }
 .contact-photo img { width: 100%; height: auto; }
 @media (min-width: 960px) {
   .contact { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); }
@@ -1425,7 +1402,7 @@ html.lines-on .line-reveal {
 /* Le masque coupe tout ce qui dépasse de la boîte : avec un interligne de 0,88, le bas du Q, du J ou du y en sort.
    On agrandit la boîte vers le bas (et un peu vers le haut, pour les accents) sans rien déplacer. */
 html.lines-on .display.line-reveal, html.lines-on .contact-mail .line-reveal { padding-block: 0.08em 0.24em; margin-block: -0.08em -0.24em; }
-html.lines-on .contact-mail .line-reveal::before { inset: 0.12em -0.06em 0.06em; }
+html.lines-on .contact-mail .line-reveal::before { inset: 0.12em -0.09em 0.06em -0.06em; }
 html.lines-on .line-reveal.is-full { -webkit-mask-image: none; mask-image: none; }
 
 /* ---------- Entrées de section ---------- */
@@ -1443,8 +1420,8 @@ html.js [data-reveal="wipe"] { opacity: 1; transform: none; }
 html.js [data-reveal="wipe"] > * { clip-path: inset(0 0 100% 0); transition: clip-path var(--t-enter) var(--ease-io); transition-delay: calc(var(--d, 0) * 70ms); }
 html.js [data-reveal="wipe"].is-in > * { clip-path: inset(0); }
 /* un bloc pas encore apparu qui reçoit le focus clavier se montre tout de suite : le focus ne reste jamais sur un contrôle invisible */
-html.js [data-reveal]:focus-within { opacity: 1; transform: none; }
-html.js [data-reveal="wipe"]:focus-within > * { clip-path: inset(0); }
+html.js [data-reveal]:focus-within { opacity: 1; transform: none; transition: none; }
+html.js [data-reveal="wipe"]:focus-within > * { clip-path: inset(0); transition: none; }
 
 /* ---------- Changement de langue : les deux pages se fondent l'une dans l'autre ---------- */
 @media (prefers-reduced-motion: no-preference) {
@@ -1463,5 +1440,5 @@ html.js [data-reveal="wipe"]:focus-within > * { clip-path: inset(0); }
   .btn, .brand-link::before, .contact-mail a::before { transition-duration: 0.01ms; }
   /* ce qui glisse, se remplit ou se décale change d'état sans trajet : barre, onglets, cartes, lignes de l'index */
   .link-down svg, .course-title > span, .bar-nav, .skip, .toggle, .bar, .bar-name, .bar-cta, .bar-mark, .trades-tabs, .trades-index a::before,
-  .wb-card, .wb-card::before, .wb-go svg, .wi-go, .wi-link, .wi-link::before { transition-duration: 0.01ms; }
+  .wb-cover, .wb-title, .wb-title > span, .wi-go, .wi-link, .wi-link::before { transition-duration: 0.01ms; }
 }
