@@ -1131,6 +1131,8 @@
 
 - title: "Sparrow Wallet"
   url: "https://planb.academy/fr/tutorials/wallet/desktop/sparrow-c674e2ac-d46f-4c82-92a7-7d1b0e262f5d"
+  url_en: "https://planb.academy/en/tutorials/wallet/desktop/sparrow-c674e2ac-d46f-4c82-92a7-7d1b0e262f5d"
+  une_en: true
   description: "Installer, configurer et utiliser Sparrow Wallet"
   platform: "Plan ₿ Academy"
   type: "tutoriel"
@@ -1340,6 +1342,7 @@
 
 - title: "Coldcard: the technical autopsy of an entropy failure"
   url: "https://wizardsardine.com/blog/coldcard-vuln-deep-dive/"
+  une_en: true
   date: 2026-08-11
   description: "Analyse technique de la faille d'entropie du Coldcard Mk3"
   platform: "Wizardsardine"
@@ -1372,6 +1375,7 @@
 - title: "Documentation de Second"
   title_en: "Second documentation"
   url: "https://second.tech/docs"
+  une_en: true
   description: "Documentation de Bark : SDK, barkd, serveur Ark et applications"
   platform: "Second"
   type: "documentation"
