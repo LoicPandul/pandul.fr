@@ -597,7 +597,8 @@ main > section { padding: var(--section) var(--margin) 0; }
 .hero-text { padding: clamp(28px, 7vw, 48px) 0 0; }
 /* le L et le M ont 0,026 em de blanc à gauche : à cette taille, leur encre tombait 6 px après celle du texte */
 .hero-name { display: flex; flex-wrap: wrap; column-gap: 0.2em; margin-left: -0.026em; }
-.hero-line { display: block; overflow: hidden; padding-bottom: 0.06em; margin-bottom: -0.06em; }
+/* le masque de l'entrée laisse passer ce qui dépasse de la ligne : jambages en bas, pointes du c à droite (interlettrage négatif) */
+.hero-line { display: block; overflow: hidden; padding: 0 0.04em 0.06em 0; margin: 0 -0.04em -0.06em 0; }
 .hero-line > span { display: block; animation: rise var(--t-enter) var(--ease-out) both; }
 .hero-line + .hero-line > span { animation-delay: 0.08s; }
 @keyframes rise { from { transform: translateY(104%); } to { transform: none; } }
@@ -1211,6 +1212,11 @@ html.js .dict-stage.is-live .dict-letter { display: none; }
 .defn-actions .link { font: 640 var(--s-small)/1.4 var(--font-ui); display: inline-block; padding: 12px 0; }
 .defn-actions .link::after { bottom: 8px; }
 .note .link { display: inline; padding: 12px 0; }
+/* au doigt : deux liens dans un même paragraphe, parfois d'une ligne à l'autre ; chacun s'étend du côté libre, 44 px sans se recouvrir */
+@media (pointer: coarse) {
+  .dict-text > p > .link:first-of-type, .trade > p > .link:first-of-type { padding-top: 18px; }
+  .dict-text > p > .link:last-of-type, .trade > p > .link:last-of-type { padding-bottom: 18px; }
+}
 .defn.is-changing .defn-text, .defn.is-changing .defn-term { opacity: 0.25; }
 /* Tirage de la définition au chargement (site.js, initDict) : avec JavaScript, la définition écrite dans la page
    reste masquée jusqu'au tirage, puis la nouvelle apparaît en fondu. Si le script ne vient pas, elle réapparaît après 3 s ;
@@ -1291,7 +1297,8 @@ html.js .defn:not(.is-drawn) .defn-text, html.js .defn:not(.is-drawn) .defn-term
 @media (max-width: 599px) { .contact .contact-mail { margin-top: 32px; } .contact .contact-copy { margin-top: 36px; } }
 .contact-photo img { width: 100%; height: auto; }
 @media (min-width: 960px) {
-  .contact { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); }
+  /* le titre et l'adresse grandissent avec l'écran sans jamais atteindre le portrait : 10,3vw leur laisse au moins 32 px */
+  .contact { --s-display: min(10.5rem, 16svh, 10.3vw); display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); }
   .contact > * { grid-column: 1 / 13; }
   .contact > .contact-title { grid-column: 1 / 10; grid-row: 1; }
   .contact > .contact-lead { grid-column: 1 / 8; grid-row: 2; }

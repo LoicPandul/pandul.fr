@@ -643,7 +643,7 @@ async function initStages() {
       const items = works ? works.items : [{ t: 'Bitcoin', u: '#', g: 0, k: '' }];
       const words = items.flatMap((it, ti) => it.t.split(/[ \t\n]+/).filter(Boolean).map((w) => ({ w, ti })));
       st = new LineStage(el, {
-        figure: (w, h) => ({ canvas: portraitCanvas(img, w, h, { bg: '#9e9e9e', crop: w < 600 ? [0.17, -0.04, 0.63, 0.82] : [0.146, -0.05, 0.68, 0.85] }), invert: true }),
+        figure: (w, h) => ({ canvas: portraitCanvas(img, w, h, { bg: '#9e9e9e', crop: w < 600 ? [0.17, -0.015, 0.63, 0.805] : [0.146, -0.024, 0.68, 0.832] }), invert: true }),
         words, pitch: [5.5, 4.6], thick: [0.06, 0.86], lensR: [44, 34], lensShape: [3.4, 1], mag: 2.6, vignette: 1, drawn: reduce, drawK: 7, drawC: 5.3,
       });
       st.items = items;
