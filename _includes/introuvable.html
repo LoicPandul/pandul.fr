@@ -1,0 +1,19 @@
+{%- comment -%} Page introuvable, commune à /404.html et /en/404.html : la langue de la page d'abord, l'autre en dessous. {%- endcomment -%}
+{%- assign t = site.data.i18n[page.lang] -%}
+{%- if page.lang == 'en' -%}{%- assign autre = 'fr' -%}{%- assign ici = '/en/' -%}{%- assign la = '/' -%}{%- else -%}{%- assign autre = 'en' -%}{%- assign ici = '/' -%}{%- assign la = '/en/' -%}{%- endif -%}
+{%- assign o = site.data.i18n[autre] -%}
+<section class="lost" aria-labelledby="t404">
+  {%- comment -%} « 404 » dessiné par le moteur de lignes de l'accueil (assets/js/lines.js) ; en texte plein sans lui. {%- endcomment %}
+  <div class="lost-stage stage" data-stage="code" aria-hidden="true">
+    <div class="stage-box">
+      <p class="lost-code" data-stage-text>404</p>
+      <canvas></canvas>
+    </div>
+  </div>
+  <div class="lost-text">
+    <h1 class="display" id="t404">{{ t.lost.title }}</h1>
+    <p class="lead">{{ t.lost.lead | replace: '%d', site.dictionnaire_url }}</p>
+    <p class="lost-autre" lang="{{ autre }}">{{ o.lost.lead | replace: '%d', site.dictionnaire_url }}</p>
+    <p class="actions"><a class="btn" href="{{ ici | relative_url }}">{{ t.lost.home }}</a> <a class="link" href="{{ la | relative_url }}" hreflang="{{ autre }}" lang="{{ autre }}">{{ o.lost.home_other }}</a></p>
+  </div>
+</section>

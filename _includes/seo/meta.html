@@ -5,7 +5,7 @@
   - og:image:width/height/alt et twitter:image:alt depuis _data/seo.yml > og.* (texte alternatif en anglais sur les pages /en/, qui ont leur carte social-card-en.png).
   D-09 : og:image:alt = valeur Phase 14 D-04 (réutilisation verbatim, pas un texte nouveau).
 {%- endcomment -%}
-{%- unless page.layout == '404' or page.noindex -%}
+{%- unless page.layout == '404' or page.noindex or page.lost -%}
 <meta name="robots" content="max-image-preview:large, max-snippet:-1, max-video-preview:-1">
 {%- endunless -%}
 <meta property="og:image:width" content="{{ site.data.seo.og.default_image_width }}">
